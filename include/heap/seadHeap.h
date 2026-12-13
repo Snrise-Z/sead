@@ -82,6 +82,7 @@ public:
     void appendDisposer_(IDisposer* disposer);
     void removeDisposer_(IDisposer* disposer);
     Heap* findContainHeap_(const void* ptr);
+    void dispose_(const void* begin, const void* end);
 
     void* alloc(size_t size, s32 alignment = sizeof(void*))
     {

@@ -59,6 +59,8 @@ protected:
     void* getAreaStart_() const;
     void* getAreaEnd_() const;
 
+    size_t adjustBack_();
+
     State mState;
 };
 }  // namespace sead

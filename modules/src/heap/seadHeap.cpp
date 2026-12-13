@@ -32,4 +32,34 @@ Heap* Heap::findContainHeap_(const void* ptr)
     return this;
 }
 
+// NON_MATCHING: codegen only: the compiler lays the range-filtered loop out before the unfiltered
+// loop, so the entry test branches to one loop instead of falling through to it. The two loop
+// bodies contain the same operations.
+void Heap::dispose_(const void* begin, const void* end)
+{
+    mFlag.setBit(Flag::cDisposing);
+
+    for (auto it = mDisposerList.begin(); it != mDisposerList.end();)
+    {
+        IDisposer* disposer = &*it;
+
+        if (!disposer->mDisposerHeap)
+        {
+            ++it;
+            continue;
+        }
+
+        if ((begin || end) && (disposer < begin || end <= disposer))
+        {
+            ++it;
+            continue;
+        }
+
+        disposer->~IDisposer();
+        it = mDisposerList.begin();
+    }
+
+    mFlag.resetBit(Flag::cDisposing);
+}
+
 }  // namespace sead
