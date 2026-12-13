@@ -1,6 +1,9 @@
 #include "devenv/seadGameConfig.h"
+#include "container/seadStrTreeMap.h"
+#include "container/seadTreeMap.h"
 #include "filedevice/seadFileDevice.h"
 #include "filedevice/seadFileDeviceMgr.h"
+#include "prim/seadDelegate.h"
 
 namespace sead
 {
@@ -17,4 +20,11 @@ void GameConfig::FileWriteCallback::save()
     FileHandle handle;
     FileDeviceMgr::instance()->tryOpen(&handle, "dummy", FileDevice::cFileOpenFlag_WriteOnly, 0);
 }
+
+// The parameter map traversal is normally instantiated by GameConfig::writeStream.
+using ConfigParamContext = StrTreeMap<64, GameConfig::ParamValueType>::ForEachConstContext<
+    Delegate2<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>>;
+using ConfigParamDelegate = Delegate1<ConfigParamContext, TreeMapNode<SafeStringBase<char>>*>;
+template void TreeMapImpl<SafeStringBase<char>>::forEach<ConfigParamDelegate>(
+    TreeMapNode<SafeStringBase<char>>* node, const ConfigParamDelegate& fun);
 }  // namespace sead

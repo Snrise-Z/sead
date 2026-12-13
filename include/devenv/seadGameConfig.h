@@ -14,6 +14,9 @@ class GameConfig : public hostio::Node
 
     static const SafeString cNodeName;
 
+public:
+    struct ParamValueType;
+
 protected:
     struct FileWriteCallback
     {
