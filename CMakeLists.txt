@@ -220,6 +220,11 @@ add_library(sead OBJECT
   modules/src/prim/seadStringBuilder.cpp
   modules/src/prim/seadStringUtil.cpp
 
+  include/ptcl/seadEmitterSet.h
+  include/ptcl/seadPtclHeap.h
+  include/ptcl/seadPtclSystem.h
+  modules/src/ptcl/seadPtclSystem.cpp
+
   include/random/seadGlobalRandom.h
   include/random/seadRandom.h
   modules/src/random/seadGlobalRandom.cpp
@@ -311,7 +316,7 @@ if(SEAD_PLATFORM STREQUAL "nin")
     if(NOT TARGET nnSdk)
       message(FATAL_ERROR "Cannot find NintendoSDK. You need to add open-ead/nnsdk to your project, and put `add_subdirectory(path/to/nnsdk)` somewhere in your CMakeLists.txt")
     endif()
-    target_link_libraries(sead PUBLIC nnSdk nn_gfx)
+    target_link_libraries(sead PUBLIC nnSdk nn_gfx nn_vfx)
   endif()
 
   target_sources(sead PRIVATE
