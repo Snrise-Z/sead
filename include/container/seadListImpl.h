@@ -2,6 +2,7 @@
 #define SEAD_LIST_IMPL_H_
 
 #include <basis/seadTypes.h>
+#include <prim/seadPtrUtil.h>
 
 namespace sead
 {
@@ -115,6 +116,111 @@ protected:
     ListNode mStartEnd;
     s32 mCount;
 };
+
+// NON_MATCHING: while merging, clang keeps both run lengths in registers, folds the leftover of
+// the first run into a single copy of the move loop and orders the run-length tests differently;
+// the original spills one run length to the stack, keeps a separate flag for whether the second
+// run is non-empty and emits an extra copy of the leftover loop. Only the code generation differs.
+template <class T, class ComparePredicate>
+void ListImpl::mergeSortImpl_(ListNode* front, ListNode* back, s32 num, s32 offset,
+                              const ComparePredicate& predicate)
+{
+    const auto toObject = [offset](ListNode* node) {
+        return static_cast<const T*>(PtrUtil::addOffset(node, -offset));
+    };
+
+    if (num >= 9)
+    {
+        s32 half = num / 2;
+        ListNode* mid = front;
+        for (s32 i = 1; i < half; ++i)
+            mid = mid->next();
+
+        ListNode* leftBound = front->prev();
+        ListNode* midNext = mid->next();
+        s32 rest = num - half;
+
+        mergeSortImpl_<T, ComparePredicate>(front, mid, half, offset, predicate);
+
+        // The first run has been sorted and relinked, so the node that now precedes the second run
+        // is the tail of the sorted first run. That node is the head of the second run once the
+        // second run is sorted as well.
+        ListNode* firstTail = midNext->prev();
+
+        mergeSortImpl_<T, ComparePredicate>(midNext, back, rest, offset, predicate);
+
+        ListNode* p1 = leftBound->next();
+        ListNode* p2 = firstTail->next();
+        ListNode* out = leftBound;
+        s32 n1 = half;
+        s32 n2 = rest;
+        while (n1 > 0 || n2 > 0)
+        {
+            if (n2 == 0)
+            {
+                while (n1 > 0)
+                {
+                    ListNode* next = p1->next();
+                    p1->erase_();
+                    out->insertBack_(p1);
+                    out = p1;
+                    p1 = next;
+                    --n1;
+                }
+                break;
+            }
+
+            while (n1 > 0 && predicate(toObject(p1), toObject(p2)) <= 0)
+            {
+                ListNode* next = p1->next();
+                p1->erase_();
+                out->insertBack_(p1);
+                out = p1;
+                p1 = next;
+                --n1;
+            }
+
+            ListNode* next = p2->next();
+            p2->erase_();
+            out->insertBack_(p2);
+            out = p2;
+            p2 = next;
+            --n2;
+        }
+        return;
+    }
+
+    // Insertion sort the remaining nodes.
+    if (num < 2)
+        return;
+
+    ListNode* end = back->next();
+    ListNode* node = front->next();
+    if (node == end)
+        return;
+
+    ListNode* leftBound = front->prev();
+    while (true)
+    {
+        ListNode* prev = node->prev();
+        ListNode* next = node->next();
+        if (predicate(toObject(prev), toObject(node)) > 0)
+        {
+            while (true)
+            {
+                prev = prev->prev();
+                if (prev == leftBound || predicate(toObject(prev), toObject(node)) <= 0)
+                    break;
+            }
+            node->erase_();
+            prev->insertBack_(node);
+        }
+
+        if (next == end)
+            break;
+        node = next;
+    }
+}
 
 }  // namespace sead
 

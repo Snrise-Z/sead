@@ -21,4 +21,9 @@ bool ExpHeap::isAdjustable() const
 {
     return true;
 }
+
+// MemBlockList is sorted by the overlay arena, so make sure the specialization is emitted here as
+// well.
+template void ListImpl::mergeSortImpl_<MemBlock, int (*)(const MemBlock*, const MemBlock*)>(
+    ListNode*, ListNode*, s32, s32, int (*const&)(const MemBlock*, const MemBlock*));
 }  // namespace sead
