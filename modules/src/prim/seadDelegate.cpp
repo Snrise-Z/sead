@@ -79,18 +79,11 @@ template class Delegate2<TaskMgr, Thread*, s64>;
 // Delegates used while walking the configuration map.
 template class Delegate2<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>;
 
-// Remaining delegate instantiations present in the original binary but whose users have not been
-// decompiled yet. The delegate type does not influence the generated code, only the return type
-// does, so representative instantiations are enough for these.
-template class Delegate2R<TaskMgr, Thread*, s64, bool>;
-template class Delegate2R<TaskMgr, Thread*, s64, void*>;
-template class Delegate2R<GameFrameworkNx, Thread*, s64, void*>;
-template class Delegate2R<TaskMgr, Thread*, s64, Vector3f>;
-template class Delegate2R<GameFrameworkNx, Thread*, s64, Vector3f>;
-template class Delegate2R<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&, Vector3f>;
-
-template class Delegate2RFunc<Thread*, s64, bool>;
-template class Delegate2RFunc<void*, void*, bool>;
+// The delegate built by ForkDisableContact::disableContacts to filter a body's linked rigid
+// bodies: it decides per body whether the contact should be disabled, so both of its arguments are
+// RigidBody pointers. disableContacts is not decompiled yet, so the delegate it would instantiate
+// is forced here instead.
+template class Delegate2RFunc<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bool>;
 
 // The classes that own the following delegates (SaveSystem, the stamina gauge parts) are still
 // being decompiled, so the instantiations they would normally produce are forced here instead.
