@@ -79,6 +79,10 @@ public:
 
     virtual void pushBackChild_(Heap* child);
 
+protected:
+    void destruct_();
+
+public:
     void appendDisposer_(IDisposer* disposer);
     void removeDisposer_(IDisposer* disposer);
     Heap* findContainHeap_(const void* ptr);
