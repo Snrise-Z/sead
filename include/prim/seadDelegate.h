@@ -20,6 +20,7 @@
 // To make a lambda delegate, use the makeLambdaDelegate functions, which will return a
 // LambdaDelegate with most template arguments automatically deduced.
 
+#include <prim/seadDelegateDefaultValue.h>
 #include <type_traits>
 #include <utility>
 
@@ -180,7 +181,7 @@ public:
     {
         if (this->mInstance && this->mFunctionPtr)
             return (this->mInstance->*(this->mFunctionPtr))();
-        return {};
+        return detail::DelegateDefaultValue<R>::get();
     }
     DelegateR* clone(Heap* heap) const override { return new (heap) DelegateR(*this); }
 };
@@ -217,7 +218,7 @@ public:
     {
         if (this->mInstance && this->mFunctionPtr)
             return (this->mInstance->*(this->mFunctionPtr))(a1);
-        return {};
+        return detail::DelegateDefaultValue<R>::get();
     }
     Delegate1R* clone(Heap* heap) const override { return new (heap) Delegate1R(*this); }
 };
@@ -258,7 +259,7 @@ public:
     {
         if (this->mInstance && this->mFunctionPtr)
             return (this->mInstance->*(this->mFunctionPtr))(a1, a2);
-        return {};
+        return detail::DelegateDefaultValue<R>::get();
     }
     Delegate2R* clone(Heap* heap) const override { return new (heap) Delegate2R(*this); }
 };

@@ -62,6 +62,7 @@ add_library(sead OBJECT
   include/devenv/seadAssertConfig.h
   include/devenv/seadEnvUtil.h
   include/devenv/seadGameConfig.h
+  include/devenv/seadPrintConfig.h
   include/devenv/seadRegionLanguageMgr.h
   include/devenv/seadStackTrace.h
   modules/src/devenv/seadAssertConfig.cpp
@@ -184,6 +185,7 @@ add_library(sead OBJECT
   include/prim/seadBitUtil.h
   include/prim/seadContainerIterator.h
   include/prim/seadDelegate.h
+  include/prim/seadDelegateDefaultValue.h
   include/prim/seadDelegateEventSlot.h
   include/prim/seadEndian.h
   include/prim/seadEnum.h

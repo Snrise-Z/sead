@@ -1,10 +1,24 @@
 #include <prim/seadDelegate.h>
 
 #include <devenv/seadGameConfig.h>
+#include <devenv/seadPrintConfig.h>
 #include <framework/nx/seadGameFrameworkNx.h>
+#include <framework/seadTaskBase.h>
 #include <framework/seadTaskMgr.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
+
+namespace uking
+{
+class SaveSystem;
+}  // namespace uking
+
+namespace uking::ui
+{
+class MainStaminaGaugePart;
+class StaminaGaugePart;
+}  // namespace uking::ui
 
 // The delegate member functions are defined in the header and are therefore only emitted when a
 // translation unit instantiates the delegate and does not inline every use. The framework classes
@@ -31,4 +45,15 @@ template class Delegate2R<GameConfig, SafeStringBase<char>&, GameConfig::ParamVa
 
 template class Delegate2RFunc<Thread*, s64, bool>;
 template class Delegate2RFunc<void*, void*, bool>;
+
+// The classes that own the following delegates (SaveSystem, the stamina gauge parts) are still
+// being decompiled, so the instantiations they would normally produce are forced here instead.
+PrintConfig::PrintEvent PrintConfig::sPrintEvent{};
+IDelegate1<const PrintConfig::PrintEventArg&>* PrintConfig::sFinalCallback = nullptr;
+
+template class DelegateEvent<TaskBase*>;
+template class DelegateR<uking::SaveSystem, bool>;
+template class DelegateR<uking::SaveSystem, const SafeStringBase<char>&>;
+template class DelegateR<uking::ui::MainStaminaGaugePart, bool>;
+template class DelegateR<uking::ui::StaminaGaugePart, bool>;
 }  // namespace sead
