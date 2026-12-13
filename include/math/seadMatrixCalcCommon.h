@@ -143,8 +143,9 @@ public:
     static void copy(Base& o, const Base& n);
     static void copy(Base& o, const Mtx33& n, const Vec3& t, const Vec4& v);
     static void copy(Base& o, const Mtx34& n, const Vec4& v);
-    static void inverse(Base& o, const Base& n);
+    static bool inverse(Base& o, const Base& n);
     static void inverseTranspose(Base& o, const Base& n);
+    static bool isNan(const Base& n);
     static void multiply(Base& o, const Base& a, const Base& b);
     static void multiply(Base& o, const Mtx34& a, const Base& b);
     static void multiply(Base& o, const Base& a, const Mtx34& b);

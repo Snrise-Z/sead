@@ -2067,8 +2067,12 @@ void Matrix44CalcCommon<T>::copy(Base& o, const Mtx34& n, const Vec4& v)
 
 #endif  // cafe
 
+// NON_MATCHING: the original keeps more temporaries in registers and schedules the multiplications
+// and the stores differently, so only the register allocation and instruction order differ. The
+// arithmetic operations, their operands and their association are identical (identical operation
+// counts and a size within a few percent of the original).
 template <typename T>
-void Matrix44CalcCommon<T>::inverse(Base& o, const Base& n)
+bool Matrix44CalcCommon<T>::inverse(Base& o, const Base& n)
 {
     const T a11 = n.m[0][0];
     const T a12 = n.m[0][1];
@@ -2100,7 +2104,7 @@ void Matrix44CalcCommon<T>::inverse(Base& o, const Base& n)
             a14 * (a21 * a32 * a43 + a22 * a33 * a41 + a23 * a31 * a42);
 
     if (det == 0)
-        return makeIdentity(o);
+        return false;
 
     det = 1 / det;
 
@@ -2142,6 +2146,21 @@ void Matrix44CalcCommon<T>::inverse(Base& o, const Base& n)
     o.m[3][1] = (a12 * a33xa41_a31xa43 - a13 * a32xa41_a31xa42 - a11 * a33xa42_a32xa43) * det;
     o.m[3][2] = (-a13 * a21xa42_a22xa41 - a11 * a22xa43_a23xa42 - a12 * a23xa41_a21xa43) * det;
     o.m[3][3] = (-a13 * a22xa31_a21xa32 - a11 * a23xa32_a22xa33 - a12 * a21xa33_a23xa31) * det;
+
+    return true;
+}
+
+template <typename T>
+bool Matrix44CalcCommon<T>::isNan(const Base& n)
+{
+    return MathCalcCommon<T>::isNan(n.m[0][0]) || MathCalcCommon<T>::isNan(n.m[0][1]) ||
+           MathCalcCommon<T>::isNan(n.m[0][2]) || MathCalcCommon<T>::isNan(n.m[0][3]) ||
+           MathCalcCommon<T>::isNan(n.m[1][0]) || MathCalcCommon<T>::isNan(n.m[1][1]) ||
+           MathCalcCommon<T>::isNan(n.m[1][2]) || MathCalcCommon<T>::isNan(n.m[1][3]) ||
+           MathCalcCommon<T>::isNan(n.m[2][0]) || MathCalcCommon<T>::isNan(n.m[2][1]) ||
+           MathCalcCommon<T>::isNan(n.m[2][2]) || MathCalcCommon<T>::isNan(n.m[2][3]) ||
+           MathCalcCommon<T>::isNan(n.m[3][0]) || MathCalcCommon<T>::isNan(n.m[3][1]) ||
+           MathCalcCommon<T>::isNan(n.m[3][2]) || MathCalcCommon<T>::isNan(n.m[3][3]);
 }
 
 template <typename T>

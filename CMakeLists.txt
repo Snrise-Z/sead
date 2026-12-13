@@ -155,6 +155,7 @@ add_library(sead OBJECT
   modules/src/math/seadBoundBox.cpp
   modules/src/math/seadMathCalcCommon.cpp
   modules/src/math/seadMatrix.cpp
+  modules/src/math/seadMatrixCalcCommon.cpp
   modules/src/math/seadQuat.cpp
   modules/src/math/seadVector.cpp
 
