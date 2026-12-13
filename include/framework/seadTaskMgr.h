@@ -19,27 +19,28 @@ public:
     struct InitializeArg
     {
     public:
-        InitializeArg(const TaskBase::CreateArg& roottask_arg) : roottask_create_arg(roottask_arg)
-        {
-        }
+        InitializeArg(const TaskBase::CreateArg& roottask_arg);
 
-        u32 create_queue_size = 0x20;
-        u32 prepare_stack_size = 0x8000;
-        s32 prepare_priority = -1;
+        u32 create_queue_size;
+        u32 prepare_stack_size;
+        s32 prepare_priority;
         const TaskBase::CreateArg& roottask_create_arg;
-        Heap* heap = nullptr;
-        Framework* parent_framework = nullptr;
+        Heap* heap;
+        Framework* parent_framework;
     };
 
     class TaskCreateContextMgr;
 
 public:
+    static TaskMgr* initialize(const InitializeArg& arg);
+
     TaskMgr(const InitializeArg& arg);
 
     void appendToList_(TaskBase::List& ls, TaskBase* task);
     bool changeTaskState_(TaskBase* task, TaskBase::State state);
     void destroyTaskSync(TaskBase* task);
     void doDestroyTask_(TaskBase* task);
+    void destroyAllAndCreateRoot();
     void finalize();
 
     void beforeCalc();
@@ -78,8 +79,6 @@ public:
     TaskBase::CreateArg mRootTaskCreateArg;
     TaskMgr::InitializeArg mInitializeArg;
     MethodTreeNode mCalcDestructionTreeNode;
-    u32 useless1;
-    u32 useless2;
 };
 
 }  // namespace sead
@@ -98,7 +97,10 @@ public:                                                                         
         bool mActive = false;                                                                      \
     };                                                                                             \
                                                                                                    \
-    static CLASS* instance() { return sInstance; }                                                 \
+    static CLASS* instance()                                                                       \
+    {                                                                                              \
+        return sInstance;                                                                          \
+    }                                                                                              \
     static void setInstance_(sead::TaskBase* task);                                                \
     static void deleteInstance();                                                                  \
                                                                                                    \

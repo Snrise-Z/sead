@@ -1,3 +1,4 @@
+#include <basis/seadNew.h>
 #include <framework/seadFramework.h>
 #include <framework/seadMethodTreeMgr.h>
 #include <framework/seadTaskBase.h>
@@ -8,6 +9,17 @@
 
 namespace sead
 {
+TaskMgr::InitializeArg::InitializeArg(const TaskBase::CreateArg& roottask_arg)
+    : create_queue_size(0x20), prepare_stack_size(0x10000), prepare_priority(-1),
+      roottask_create_arg(roottask_arg), heap(nullptr), parent_framework(nullptr)
+{
+}
+
+TaskMgr* TaskMgr::initialize(const InitializeArg& arg)
+{
+    return new (arg.heap, 8) TaskMgr(arg);
+}
+
 bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
 {
     sead::ScopedLock<CriticalSection> lock{&mCriticalSection};
