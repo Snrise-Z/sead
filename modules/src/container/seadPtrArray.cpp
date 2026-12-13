@@ -149,7 +149,56 @@ void PtrArrayImpl::sort(CompareCallbackImpl cmp)
     std::sort(mPtrs, mPtrs + size(), [&](const void* a, const void* b) { return cmp(a, b) < 0; });
 }
 
-// TODO: PtrArrayImpl::heapSort
+// Heap sort.
+// NON_MATCHING: the compiler emits an extra bounds check before the first heapify loop and
+// schedules the extraction loop slightly differently; the sorted order is identical.
+void PtrArrayImpl::heapSort(CompareCallbackImpl cmp)
+{
+    const s32 n = mPtrNum;
+    if (n < 2)
+        return;
+
+    void** ptrs = mPtrs;
+
+    // Build the heap.
+    for (s32 k = n / 2; k >= 1; --k)
+    {
+        void* value = ptrs[k - 1];
+        s32 child = 2 * k;
+        s32 j = k;
+        while (child <= n)
+        {
+            if (child < n && cmp(ptrs[child - 1], ptrs[child]) < 0)
+                ++child;
+            if (cmp(value, ptrs[child - 1]) >= 0)
+                break;
+            ptrs[j - 1] = ptrs[child - 1];
+            j = child;
+            child = 2 * j;
+        }
+        ptrs[j - 1] = value;
+    }
+
+    // Repeatedly move the maximum to the end and restore the heap.
+    for (s32 m = n; m >= 2; --m)
+    {
+        void* value = ptrs[m - 1];
+        ptrs[m - 1] = ptrs[0];
+        s32 child = 2;
+        s32 j = 1;
+        while (child < m)
+        {
+            if (child < m - 1 && cmp(ptrs[child - 1], ptrs[child]) < 0)
+                ++child;
+            if (cmp(value, ptrs[child - 1]) >= 0)
+                break;
+            ptrs[j - 1] = ptrs[child - 1];
+            j = child;
+            child = 2 * j;
+        }
+        ptrs[j - 1] = value;
+    }
+}
 
 // TODO: PtrArrayImpl::compare
 

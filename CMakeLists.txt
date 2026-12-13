@@ -62,10 +62,13 @@ add_library(sead OBJECT
   include/devenv/seadAssertConfig.h
   include/devenv/seadEnvUtil.h
   include/devenv/seadGameConfig.h
+  include/devenv/seadRegionLanguageMgr.h
   include/devenv/seadStackTrace.h
   modules/src/devenv/seadAssertConfig.cpp
+  modules/src/devenv/seadEnvUtil.cpp
   modules/src/devenv/seadFontMgr.cpp
   modules/src/devenv/seadGameConfig.cpp
+  modules/src/devenv/seadRegionLanguageMgr.cpp
   modules/src/devenv/seadStackTrace.cpp
 
   include/filedevice/seadArchiveFileDevice.h
@@ -98,6 +101,7 @@ add_library(sead OBJECT
   modules/src/framework/seadFramework.cpp
   modules/src/framework/seadGameFramework.cpp
   modules/src/framework/seadMethodTree.cpp
+  modules/src/framework/seadProcessMeter.cpp
   modules/src/framework/seadProcessMeterBar.cpp
   modules/src/framework/seadTaskBase.cpp
   modules/src/framework/seadTaskMgr.cpp
@@ -202,6 +206,7 @@ add_library(sead OBJECT
   modules/src/prim/seadBitFlag.cpp
   modules/src/prim/seadEndian.cpp
   modules/src/prim/seadEnum.cpp
+  modules/src/prim/seadFormatPrint.cpp
   modules/src/prim/seadMemUtil.cpp
   modules/src/prim/seadSafeString.cpp
   modules/src/prim/seadStringBuilder.cpp

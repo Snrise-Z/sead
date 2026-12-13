@@ -228,6 +228,8 @@ struct Vector4 : public Policies<T>::Vec4Base
         return {a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w};
     }
 
+    Vector4 operator-() const { return {-this->x, -this->y, -this->z, -this->w}; }
+
     Vector4& operator*=(T t);
 
     friend Vector4 operator*(const Vector4& a, T t) { return {a.x * t, a.y * t, a.z * t, a.w * t}; }

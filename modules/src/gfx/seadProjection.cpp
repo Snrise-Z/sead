@@ -14,6 +14,44 @@ Projection::Projection()
 
 void Projection::updateAttributesForDirectProjection() {}
 
+// NON_MATCHING: the compiler reloads the projection rows instead of reusing the registers loaded
+// by the matrix copy, which changes the instruction selection; the computed matrices are
+// identical.
+void Projection::doUpdateDeviceMatrix(Matrix44f* mtx, const Matrix44f& proj_mtx,
+                                      Graphics::DevicePosture posture) const
+{
+    *mtx = proj_mtx;
+
+    switch (posture)
+    {
+    case Graphics::cDevicePosture_RotateRight:
+        mtx->setRow(0, proj_mtx.getRow(1));
+        mtx->setRow(1, -proj_mtx.getRow(0));
+        break;
+    case Graphics::cDevicePosture_RotateLeft:
+        mtx->setRow(0, -proj_mtx.getRow(1));
+        mtx->setRow(1, proj_mtx.getRow(0));
+        break;
+    case Graphics::cDevicePosture_RotateHalfAround:
+        mtx->setRow(0, -proj_mtx.getRow(0));
+        mtx->setRow(1, -proj_mtx.getRow(1));
+        break;
+    case Graphics::cDevicePosture_FlipX:
+        mtx->setRow(0, -proj_mtx.getRow(0));
+        break;
+    case Graphics::cDevicePosture_FlipY:
+        mtx->setRow(1, -proj_mtx.getRow(1));
+        break;
+    default:
+        break;
+    }
+
+    mtx->m[2][0] = mtx->m[2][0] * mDeviceZScale;
+    mtx->m[2][1] = mtx->m[2][1] * mDeviceZScale;
+    mtx->m[2][2] = (mtx->m[2][2] + mtx->m[3][2] * mDeviceZOffset) * mDeviceZScale;
+    mtx->m[2][3] = mtx->m[2][3] * mDeviceZScale + mtx->m[3][3] * mDeviceZOffset;
+}
+
 const Matrix44f& Projection::getProjectionMatrix() const
 {
     updateMatrixImpl_();

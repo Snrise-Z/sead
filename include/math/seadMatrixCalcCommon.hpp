@@ -1991,6 +1991,19 @@ void Matrix44CalcCommon<T>::copy(Base& o, const Base& n)
     o.m[3][3] = n.m[3][3];
 }
 
+#ifdef __aarch64__
+
+template <>
+inline void Matrix44CalcCommon<f32>::copy(Base& o, const Base& n)
+{
+    vst1q_f32(o.m[0], vld1q_f32(n.m[0]));
+    vst1q_f32(o.m[1], vld1q_f32(n.m[1]));
+    vst1q_f32(o.m[2], vld1q_f32(n.m[2]));
+    vst1q_f32(o.m[3], vld1q_f32(n.m[3]));
+}
+
+#endif  // __aarch64__
+
 #ifdef cafe
 
 template <>

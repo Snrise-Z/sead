@@ -13,7 +13,7 @@ class StreamSrc;
 class PrintOutput
 {
 public:
-    virtual ~PrintOutput() = default;
+    virtual ~PrintOutput();
     virtual void write(const char* string, s32 size) = 0;
     void writeLineBreak();
     PrintFormatter& operator<<(PrintFormatter& formatter);

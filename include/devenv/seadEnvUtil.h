@@ -8,6 +8,10 @@ namespace sead
 SEAD_ENUM(RegionLanguageID, JPja, USen, USes, USfr, USpt, EUen, EUes, EUfr, EUde, EUit, EUpt, EUnl, EUru, KRko, CNzh, TWzh)
 SEAD_ENUM(RegionID, JP, US, EU, KR, CN, TW)
 
+/// Assigns `region` the index of the region whose name matches `name`.
+/// Returns whether a matching region was found.
+bool findRegionIndexByText(RegionID* region, const SafeString& name);
+
 class EnvUtil
 {
 public:
