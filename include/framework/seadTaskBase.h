@@ -15,6 +15,7 @@
 namespace sead
 {
 class FaderTaskBase;
+class Framework;
 class MethodTreeMgr;
 class MethodTreeNode;
 class TaskEvent;
@@ -113,11 +114,16 @@ public:
     virtual void detachDrawImpl() = 0;
     virtual const RuntimeTypeInfo::Interface* getCorrespondingMethodTreeMgrTypeInfo() const = 0;
     virtual MethodTreeNode* getMethodTreeNode(s32 method_type) = 0;
-    virtual void onDestroy();
+    virtual void onDestroy() { doneDestroy(); }
 
-    DelegateThread* getFramework() const;  // seems to return mTaskMgr->mPrepareThread;
+    Framework* getFramework() const;
     MethodTreeMgr* getMethodTreeMgr() const;
     void adjustHeapAll();
+
+    void attachCalcDraw();
+    void attachMethodWithCheck(s32 method_type, MethodTreeNode* node);
+    void adjustHeapWithSlackWithoutLock_(s32 index, u32 slack);
+    void doneDestroy();
 
     TaskParameter* mParameter;
     BitFlag32 mInternalFlag;

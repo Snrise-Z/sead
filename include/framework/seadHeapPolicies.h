@@ -13,7 +13,7 @@ class HeapArray
 public:
     Heap* getHeap(s32 index) const
     {
-        if (index < HeapMgr::getRootHeapNum())
+        if (static_cast<u32>(index) < static_cast<u32>(HeapMgr::getRootHeapNum()))
             return mHeaps[index];
         return mHeaps[0];
     }
