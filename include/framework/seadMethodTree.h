@@ -31,13 +31,22 @@ public:
 
     using PauseEventDelegate = IDelegate2<MethodTreeNode*, PauseFlag>;
 
-    // NON_MATCHING: stores for mPauseFlag, mPauseEventDelegate, mUserID
+    // NON_MATCHING: the stores for mPauseFlag, mPauseEventDelegate and mUserID are scheduled
+    // differently from the original.
+    MethodTreeNode() : TTreeNode(this)
+    {
+        mDelegateHolder.construct(sead::Delegate<MethodTreeNode>());
+        mCriticalSection = nullptr;
+        mPauseEventDelegate = nullptr;
+        mUserID = nullptr;
+    }
+
     explicit MethodTreeNode(CriticalSection* cs) : TTreeNode(this)
     {
+        mDelegateHolder.construct(sead::Delegate<MethodTreeNode>());
         mCriticalSection = cs;
         mPauseEventDelegate = nullptr;
         mUserID = nullptr;
-        mDelegateHolder.construct(sead::Delegate<MethodTreeNode>());
         setPauseFlag(cPause_Both);
     }
 
