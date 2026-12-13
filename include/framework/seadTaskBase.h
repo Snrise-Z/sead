@@ -15,6 +15,7 @@
 namespace sead
 {
 class FaderTaskBase;
+class MethodTreeMgr;
 class MethodTreeNode;
 class TaskEvent;
 class TaskMgr;
@@ -115,6 +116,8 @@ public:
     virtual void onDestroy();
 
     DelegateThread* getFramework() const;  // seems to return mTaskMgr->mPrepareThread;
+    MethodTreeMgr* getMethodTreeMgr() const;
+    void adjustHeapAll();
 
     TaskParameter* mParameter;
     BitFlag32 mInternalFlag;
