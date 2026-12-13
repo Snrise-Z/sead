@@ -204,6 +204,7 @@ add_library(sead OBJECT
   include/prim/seadTypedBitFlag.h
   include/prim/seadTypedLongBitFlag.h
   modules/src/prim/seadBitFlag.cpp
+  modules/src/prim/seadDelegate.cpp
   modules/src/prim/seadEndian.cpp
   modules/src/prim/seadEnum.cpp
   modules/src/prim/seadFormatPrint.cpp

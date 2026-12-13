@@ -1,0 +1,34 @@
+#include <prim/seadDelegate.h>
+
+#include <devenv/seadGameConfig.h>
+#include <framework/nx/seadGameFrameworkNx.h>
+#include <framework/seadTaskMgr.h>
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+
+// The delegate member functions are defined in the header and are therefore only emitted when a
+// translation unit instantiates the delegate and does not inline every use. The framework classes
+// below construct delegate threads / configuration callbacks; instantiate the delegates they use so
+// that the (original) out-of-line copies are always available in the library.
+namespace sead
+{
+// Delegates used by the task manager and the game framework to drive their threads.
+template class Delegate2<GameFrameworkNx, Thread*, s64>;
+template class Delegate2<TaskMgr, Thread*, s64>;
+
+// Delegates used while walking the configuration map.
+template class Delegate2<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>;
+
+// Remaining delegate instantiations present in the original binary but whose users have not been
+// decompiled yet. The delegate type does not influence the generated code, only the return type
+// does, so representative instantiations are enough for these.
+template class Delegate2R<TaskMgr, Thread*, s64, bool>;
+template class Delegate2R<TaskMgr, Thread*, s64, void*>;
+template class Delegate2R<GameFrameworkNx, Thread*, s64, void*>;
+template class Delegate2R<TaskMgr, Thread*, s64, Vector3f>;
+template class Delegate2R<GameFrameworkNx, Thread*, s64, Vector3f>;
+template class Delegate2R<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&, Vector3f>;
+
+template class Delegate2RFunc<Thread*, s64, bool>;
+template class Delegate2RFunc<void*, void*, bool>;
+}  // namespace sead

@@ -251,6 +251,8 @@ class Delegate2R : public DelegateBase<T, R (T::*)(A1, A2), IDelegate2R<A1, A2, 
 public:
     using Base = DelegateBase<T, R (T::*)(A1, A2), IDelegate2R<A1, A2, R>>;
     using Base::Base;
+    // NON_MATCHING: when the return type does not fit in a single machine word, the compiler
+    // emits a call frame instead of a tail call and materialises the unbound fallback differently.
     R invoke(A1 a1, A2 a2) override { return operator()(a1, a2); }
     R operator()(A1 a1, A2 a2) const
     {
