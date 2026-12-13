@@ -2,6 +2,7 @@
 
 #include <gfx/seadColor.h>
 #include <gfx/seadGraphics.h>
+#include <nn/gfx/gfx_Device.h>
 #include <thread/seadCriticalSection.h>
 #include "nvn/nvn.h"
 
@@ -69,6 +70,8 @@ public:
 
     NVNdevice* getNvnDevice() const { return mNvnDevice; }
 
+    nn::gfx::Device* getDevice() const { return mDevice; }
+
     NVNtexturePool* getTexturePool() { return &mNvnTexturePool; }
 
     s32 getTextureSamplerID() const { return mTextureSamplerID; }
@@ -80,11 +83,11 @@ public:
 private:
     void defaultNvnDebugCallback_(const NvnDebugCallbackParam&);
 
-    NVNdevice* mNvnDevice;
-    void* _38;
-    void* _40;
-    void* _48;
-    void* _50;
+    NVNdevice* mNvnDevice;     // 0x30
+    void* _38;                 // 0x38
+    void* _40;                 // 0x40
+    nn::gfx::Device* mDevice;  // 0x48
+    void* _50;                 // 0x50
     NVNtexturePool mNvnTexturePool;
     void* _78;
     void* _80;

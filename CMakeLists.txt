@@ -107,6 +107,7 @@ add_library(sead OBJECT
   modules/src/framework/seadTaskBase.cpp
   modules/src/framework/seadTaskMgr.cpp
 
+  include/gfx/nin/seadGraphicsNvn.h
   include/gfx/nvn/seadDebugFontMgrNvn.h
   include/gfx/seadCamera.h
   include/gfx/seadColor.h
