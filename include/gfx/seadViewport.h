@@ -17,7 +17,7 @@ class Viewport : public BoundBox2f
 {
 public:
     Viewport();
-    Viewport(float left, float top, float right, float bottom);
+    Viewport(float left, float top, float width, float height);
     explicit Viewport(const BoundBox2f& parent);
     explicit Viewport(const LogicalFrameBuffer& buffer);
     virtual ~Viewport() = default;
@@ -31,9 +31,10 @@ public:
     void project(Vector2f*, const Vector3f&) const;
     void project(Vector2f*, const Vector2f&) const;
     void unproject(Vector3f*, const Vector2f&, const Projection&, const Camera&) const;
-    void unproject(Ray<Vector3f>*, const Vector2f&, const Projection&, const Camera&) const;
+    void unprojectRay(Ray<Vector3f>*, const Vector2f&, const Projection&, const Camera&) const;
 
 private:
     Graphics::DevicePosture mDevicePosture;
+    Vector2f mDepthRange;
 };
 }  // namespace sead
