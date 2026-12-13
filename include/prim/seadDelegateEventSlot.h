@@ -46,6 +46,8 @@ public:
             }
         }
 
+        bool isConnected() const { return mConnectedToDelegateEvent; }
+
     private:
         friend class DelegateEvent;
 
