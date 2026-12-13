@@ -61,6 +61,7 @@ add_library(sead OBJECT
 
   include/devenv/seadAssertConfig.h
   include/devenv/seadEnvUtil.h
+  include/devenv/seadExceptionHandler.h
   include/devenv/seadGameConfig.h
   include/devenv/seadPrintConfig.h
   include/devenv/seadRegionLanguageMgr.h

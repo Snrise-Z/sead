@@ -1,5 +1,6 @@
 #include <prim/seadDelegate.h>
 
+#include <devenv/seadExceptionHandler.h>
 #include <devenv/seadGameConfig.h>
 #include <devenv/seadPrintConfig.h>
 #include <framework/nx/seadGameFrameworkNx.h>
@@ -9,10 +10,36 @@
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
 
+namespace sead
+{
+class FaderTaskBase;
+class Task;
+}  // namespace sead
+
+namespace gsys
+{
+class SystemTask;
+}  // namespace gsys
+
+namespace ksys::act
+{
+class EventTag;
+}  // namespace ksys::act
+
 namespace uking
 {
 class SaveSystem;
 }  // namespace uking
+
+namespace uking::ai
+{
+class HiddenKorokRoot;
+}  // namespace uking::ai
+
+namespace uking::behavior
+{
+class AirWallMaterialSpecify;
+}  // namespace uking::behavior
 
 namespace uking::ui
 {
@@ -56,4 +83,17 @@ template class DelegateR<uking::SaveSystem, bool>;
 template class DelegateR<uking::SaveSystem, const SafeStringBase<char>&>;
 template class DelegateR<uking::ui::MainStaminaGaugePart, bool>;
 template class DelegateR<uking::ui::StaminaGaugePart, bool>;
+
+// Instances of these delegates are members of game classes that are not decompiled yet, so their
+// out-of-line copies would not be emitted otherwise.
+template class Delegate<Task>;
+template class Delegate<FaderTaskBase>;
+template class Delegate<gsys::SystemTask>;
+template class Delegate<ksys::act::EventTag>;
+template class Delegate<uking::ai::HiddenKorokRoot>;
+template class Delegate<uking::behavior::AirWallMaterialSpecify>;
+
+// The exception handler dispatches exception information through a delegate event; the handler
+// itself is not decompiled yet either.
+template class DelegateEvent<const ExceptionHandler::Information&>;
 }  // namespace sead
