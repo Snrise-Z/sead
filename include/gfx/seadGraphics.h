@@ -26,13 +26,13 @@ public:
     };
 
     enum class AlphaFunc;
-    enum class DepthFunc;
-    enum class StencilFunc;
-    enum class StencilOp;
-    enum class PolygonMode;
-    enum class BlendEquation;
-    enum class BlendFactor;
-    enum class CullingMode;
+    enum class DepthFunc : u8;
+    enum class StencilFunc : u8;
+    enum class StencilOp : u8;
+    enum class PolygonMode : u8;
+    enum class BlendEquation : u8;
+    enum class BlendFactor : u8;
+    enum class CullingMode : u8;
 
     virtual ~Graphics();
 
