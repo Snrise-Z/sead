@@ -21,10 +21,27 @@ namespace gsys
 class SystemTask;
 }  // namespace gsys
 
+namespace ksys
+{
+class OverlayArenaSystemS2;
+class TaskRemoveCallbackContext;
+}  // namespace ksys
+
 namespace ksys::act
 {
+class ActorSystem;
 class EventTag;
 }  // namespace ksys::act
+
+namespace ksys::map
+{
+class ActorPreLoadMgr;
+}  // namespace ksys::map
+
+namespace ksys::phys
+{
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace uking
 {
@@ -39,11 +56,13 @@ class HiddenKorokRoot;
 namespace uking::behavior
 {
 class AirWallMaterialSpecify;
+class CastleBarrierCollisionSpecify;
 }  // namespace uking::behavior
 
 namespace uking::ui
 {
 class MainStaminaGaugePart;
+class PictureLoader;
 class StaminaGaugePart;
 }  // namespace uking::ui
 
@@ -92,6 +111,15 @@ template class Delegate<gsys::SystemTask>;
 template class Delegate<ksys::act::EventTag>;
 template class Delegate<uking::ai::HiddenKorokRoot>;
 template class Delegate<uking::behavior::AirWallMaterialSpecify>;
+
+// Collision setup delegates and the task/callback delegates owned by game classes that are only
+// forward-declared here; the instantiation forces their out-of-line copies into the library.
+template class Delegate1<uking::behavior::CastleBarrierCollisionSpecify, ksys::phys::RigidBody*>;
+template class Delegate1<uking::ui::PictureLoader, const ksys::TaskRemoveCallbackContext&>;
+template class Delegate1R<ksys::OverlayArenaSystemS2, void*, bool>;
+template class Delegate1R<uking::ui::PictureLoader, void*, bool>;
+template class Delegate1R<ksys::map::ActorPreLoadMgr, void*, bool>;
+template class Delegate1R<ksys::act::ActorSystem, void*, bool>;
 
 // The exception handler dispatches exception information through a delegate event; the handler
 // itself is not decompiled yet either.
