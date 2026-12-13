@@ -19,6 +19,7 @@ add_library(sead OBJECT
   include/codec/seadBase64.h
   include/codec/seadHashCRC16.h
   include/codec/seadHashCRC32.h
+  modules/src/codec/seadBase64.cpp
   modules/src/codec/seadHashCRC16.cpp
   modules/src/codec/seadHashCRC32.cpp
 
