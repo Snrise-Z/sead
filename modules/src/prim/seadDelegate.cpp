@@ -1,5 +1,6 @@
 #include <prim/seadDelegate.h>
 
+#include <common/aglDrawContext.h>
 #include <container/seadStrTreeMap.h>
 #include <devenv/seadExceptionHandler.h>
 #include <devenv/seadGameConfig.h>
@@ -13,6 +14,7 @@
 #include <gsys/gsysModelProceduralShape.h>
 #include <gsys/gsysModelSceneEnv.h>
 #include <gsys/gsysModelSceneGI.h>
+#include <gsys/gsysModelScenePfx.h>
 #include <gsys/gsysShaderContext.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegateEventSlot.h>
@@ -316,4 +318,14 @@ template class IDelegate1<gsys::ModelNW::BoneCallbackArg*>;
 template class IDelegate1<const gsys::ModelProceduralShape::ResetArg&>;
 template class IDelegate1<const gsys::ModelSceneEnv::ApplyCallbackArg&>;
 template class IDelegate1<gsys::ModelSceneGI::CalcLightPrePassCallbackArg&>;
+
+// Type-erased delegates whose owning game classes are not decompiled yet, so the out-of-line copies
+// of their unbind dummy would not be emitted otherwise. The argument of a void-returning delegate
+// does not affect the generated code.
+template class AnyDelegate1<gsys::ModelNW::BoneCallbackArg*>;
+template class AnyDelegate1<const gsys::ModelProceduralShape::Arg&>;
+template class AnyDelegate1<const gsys::ModelProceduralShape::ResetArg&>;
+template class AnyDelegate1<gsys::ModelSceneGI::CalcLightPrePassCallbackArg&>;
+template class AnyDelegate1<const gsys::ShaderContext::CallbackArg&>;
+template class AnyDelegate2<agl::DrawContext*, const gsys::ModelScenePfx::HDRComposeReplacerArg&>;
 }  // namespace sead
