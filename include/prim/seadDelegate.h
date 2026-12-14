@@ -207,6 +207,8 @@ public:
             return (const_cast<std::remove_const_t<T>*>(this->mInstance)->*(this->mFunctionPtr))(
                 a1);
     }
+    // NON_MATCHING: for one instantiation the delegate's vtable is reached through the GOT
+    // rather than being addressed directly by the code; there is no semantic difference.
     Delegate1* clone(Heap* heap) const override { return new (heap) Delegate1(*this); }
 };
 

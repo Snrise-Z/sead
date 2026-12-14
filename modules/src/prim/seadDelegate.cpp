@@ -44,11 +44,13 @@ class RenderInfo;
 namespace gsys
 {
 class ModelSceneShadow;
+class ModelUnitCallbackArg;
 class SystemTask;
 }  // namespace gsys
 
 namespace ksys
 {
+class Graphics;
 class OverlayArenaSystemS2;
 class TaskRemoveCallbackContext;
 }  // namespace ksys
@@ -69,6 +71,7 @@ class SaveMgr;
 
 namespace ksys::gfx
 {
+class MassRenderer;
 class System;
 }  // namespace ksys::gfx
 
@@ -97,6 +100,7 @@ class Scene;
 
 namespace ksys::vlt
 {
+class CameraMgrTask;
 class LayerHandle;
 template <typename T>
 class NodeMap;
@@ -249,6 +253,8 @@ template class Delegate1<uking::act::PreyNavCostModifier, ksys::gdt::Manager::Re
 template class Delegate1<ksys::act::NearestActorByUniqueNameSearch, ksys::act::BaseProc*>;
 template class Delegate1<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>,
                          sead::TreeMapNode<sead::SafeStringBase<char>>*>;
+template class Delegate1<ksys::vlt::NodeMap<ksys::vlt::CameraMgrTask>,
+                         sead::TreeMapNode<sead::SafeStringBase<char>>*>;
 
 // The exception handler dispatches exception information through a delegate event; the handler
 // itself is not decompiled yet either.
@@ -266,6 +272,12 @@ template class Delegate1<ksys::snd::SoundAttenuationMgr, void*>;
 // The screen-shot callback installed by Graphics::init on the graphics system; its argument is a
 // file name.
 template class Delegate1<ksys::gfx::System, const SafeStringBase<char>&>;
+// The model callback that the graphics code installs; the class that owns the callback is still
+// being decompiled, so the instantiation is forced here instead.
+template class Delegate1<ksys::gfx::MassRenderer, const gsys::ModelUnitCallbackArg&>;
+// A graphics callback whose enclosing class is not decompiled yet; the argument of a void-returning
+// delegate does not affect the generated code, so a representative pointer is used.
+template class Delegate1<ksys::Graphics, void*>;
 
 // Delegates whose owning game classes are not decompiled yet, so the out-of-line copies of their
 // interface's clone and isNoDummy would not be emitted otherwise. The argument of a void-returning
