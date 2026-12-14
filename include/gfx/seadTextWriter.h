@@ -1,7 +1,11 @@
 #pragma once
 
+#include <cstdarg>
+
 #include <gfx/seadColor.h>
 #include <math/seadBoundBox.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 
 namespace sead
 {
@@ -45,21 +49,24 @@ public:
     void printImpl_(const char*, int, bool, BoundBox2f*);
 
 private:
-    Viewport* mViewport;
-    Projection* mProjection;
-    Camera* mCamera;
-    FontBase* mFont;
-    sead::Vector2i mCursor;
-    Vector2f mScale;
-    Color4f mColor;
-    int _48;
-    float mLineSpace;
-    BoundBox2f mBoundBox2;
-    float _60;
-    int _64;
-    char16_t* mFormatBuffer;
-    int mFormatBufferSize;
-    bool mEndedDrawing;
-    DrawContext* mDrawContext;
+    const Viewport* mViewport;      // 0x08
+    const Projection* mProjection;  // 0x10
+    const Camera* mCamera;          // 0x18
+    FontBase* mFont;                // 0x20
+    Vector2f mCursor;               // 0x28
+    Vector2f mScale;                // 0x30
+    Color4f mColor;                 // 0x38
+    u32 _48;                        // 0x48
+    f32 mLineSpace;                 // 0x4c
+    const Matrix34f* mMatrix;       // 0x50
+    f32 mMaxWidth;                  // 0x58
+    char16_t* mFormatBuffer;        // 0x60
+    s32 mFormatBufferSize;          // 0x68
+    bool mEndedDrawing;             // 0x6c
+    DrawContext* mDrawContext;      // 0x70
+
+    static FontBase* sDefaultFont;
 };
+static_assert(sizeof(TextWriter) == 0x78);
+
 }  // namespace sead

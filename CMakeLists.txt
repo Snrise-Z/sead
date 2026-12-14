@@ -130,6 +130,7 @@ add_library(sead OBJECT
   include/gfx/seadPrimitiveRenderer.h
   include/gfx/seadPrimitiveRendererUtil.h
   include/gfx/seadProjection.h
+  include/gfx/seadTextWriter.h
   include/gfx/seadTexture.h
   include/gfx/seadViewport.h
   modules/src/gfx/nin/seadGraphicsNvn.cpp
@@ -143,6 +144,7 @@ add_library(sead OBJECT
   modules/src/gfx/seadPrimitiveRenderer.cpp
   # modules/src/gfx/seadPrimitiveRendererUtil.cpp
   modules/src/gfx/seadProjection.cpp
+  modules/src/gfx/seadTextWriter.cpp
   modules/src/gfx/seadViewport.cpp
 
   include/heap/seadArena.h
