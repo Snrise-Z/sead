@@ -79,7 +79,7 @@ public:
 
     void prepareMgrFromBinary(Heap* heap, const void* bin_data, u32 bin_size);
     void createDrawMgrInstance_(Heap* heap);
-    void prepareMgr(Heap* heap, const SafeString& path);
+    static void prepareMgr(Heap* heap, const SafeString& path);
     void prepareMgrFromBinary(Heap*, const void*, u32, u32, bool);
     void prepareMgr(Heap*, const SafeString&, u32, bool);
     void setCamera(const Camera* camera);
@@ -176,7 +176,7 @@ class PrimitiveRenderer
     SEAD_SINGLETON_DISPOSER(PrimitiveRenderer)
 public:
     PrimitiveRenderer();
-    virtual ~PrimitiveRenderer() {}
+    virtual ~PrimitiveRenderer();
 
     void prepareFromBinary(Heap* heap, const void* bin_data, u32 bin_size);
     void prepare(Heap* heap, const SafeString& path);

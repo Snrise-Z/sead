@@ -69,6 +69,7 @@ add_library(sead OBJECT
   include/devenv/seadEnvUtil.h
   include/devenv/seadExceptionHandler.h
   include/devenv/seadGameConfig.h
+  include/devenv/seadPerformanceMgrNx.h
   include/devenv/seadPrintConfig.h
   include/devenv/seadRegionLanguageMgr.h
   include/devenv/seadStackTrace.h
@@ -76,6 +77,8 @@ add_library(sead OBJECT
   modules/src/devenv/seadEnvUtil.cpp
   modules/src/devenv/seadFontMgr.cpp
   modules/src/devenv/seadGameConfig.cpp
+  modules/src/devenv/seadPerformanceMgrNx.cpp
+  modules/src/devenv/seadPrintConfig.cpp
   modules/src/devenv/seadRegionLanguageMgr.cpp
   modules/src/devenv/seadStackTrace.cpp
 
@@ -116,12 +119,14 @@ add_library(sead OBJECT
 
   include/gfx/nin/seadGraphicsNvn.h
   include/gfx/nvn/seadDebugFontMgrNvn.h
+  include/gfx/nvn/seadPrimitiveDrawMgrNvn.h
   include/gfx/seadCamera.h
   include/gfx/seadColor.h
   include/gfx/seadDrawContext.h
   include/gfx/seadDrawLockContext.h
   include/gfx/seadFrameBuffer.h
   include/gfx/seadGraphicsContext.h
+  include/gfx/seadPrimitiveDrawMgrBase.h
   include/gfx/seadPrimitiveRenderer.h
   include/gfx/seadPrimitiveRendererUtil.h
   include/gfx/seadProjection.h
@@ -130,11 +135,12 @@ add_library(sead OBJECT
   modules/src/gfx/nin/seadGraphicsNvn.cpp
   modules/src/gfx/nvn/seadDebugFontMgrNvn.cpp
   modules/src/gfx/nvn/seadGraphicsContext.cpp
+  modules/src/gfx/nvn/seadPrimitiveDrawMgrNvn.cpp
   modules/src/gfx/seadCamera.cpp
   modules/src/gfx/seadColor.cpp
   modules/src/gfx/seadDrawLockContext.cpp
   modules/src/gfx/seadFrameBuffer.cpp
-  # modules/src/gfx/seadPrimitiveRenderer.cpp
+  modules/src/gfx/seadPrimitiveRenderer.cpp
   # modules/src/gfx/seadPrimitiveRendererUtil.cpp
   modules/src/gfx/seadProjection.cpp
   modules/src/gfx/seadViewport.cpp

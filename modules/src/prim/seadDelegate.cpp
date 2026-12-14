@@ -130,9 +130,6 @@ template class Delegate2RFunc<float, float, u16>;
 
 // The classes that own the following delegates (SaveSystem, the stamina gauge parts) are still
 // being decompiled, so the instantiations they would normally produce are forced here instead.
-PrintConfig::PrintEvent PrintConfig::sPrintEvent{};
-IDelegate1<const PrintConfig::PrintEventArg&>* PrintConfig::sFinalCallback = nullptr;
-
 template class DelegateEvent<TaskBase*>;
 template class DelegateR<uking::SaveSystem, bool>;
 template class DelegateR<uking::SaveSystem, const SafeStringBase<char>&>;
