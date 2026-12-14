@@ -78,6 +78,7 @@ public:
     virtual void makeMetaString_(BufferedSafeString*);
 
     virtual void pushBackChild_(Heap* child);
+    void eraseChild_(Heap* child);
 
 protected:
     void destruct_();
