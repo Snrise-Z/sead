@@ -5,6 +5,7 @@
 #include <devenv/seadGameConfig.h>
 #include <devenv/seadPrintConfig.h>
 #include <framework/nx/seadGameFrameworkNx.h>
+#include <framework/seadInfLoopChecker.h>
 #include <framework/seadTaskBase.h>
 #include <framework/seadTaskMgr.h>
 #include <gfx/nin/seadGraphicsNvn.h>
@@ -12,8 +13,10 @@
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/AI/behaviorSetReceivedImpulseRate.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/aglDepthShadow.h"
+#include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
 namespace sead
@@ -52,6 +55,21 @@ class EventTag;
 class NearestActorByUniqueNameSearch;
 }  // namespace ksys::act
 
+namespace ksys::gdt
+{
+class SaveMgr;
+}  // namespace ksys::gdt
+
+namespace ksys::gfx
+{
+class System;
+}  // namespace ksys::gfx
+
+namespace ksys::snd
+{
+class SoundAttenuationMgr;
+}  // namespace ksys::snd
+
 namespace ksys::map
 {
 class ActorPreLoadMgr;
@@ -77,6 +95,7 @@ class NodeMap;
 namespace uking
 {
 class SaveSystem;
+class StageSelect;
 class TerrainPatchPool;
 class Title;
 }  // namespace uking
@@ -100,6 +119,7 @@ class CastleBarrierCollisionSpecify;
 namespace uking::frm
 {
 class LayerFactory;
+class RootTask;
 }  // namespace uking::frm
 
 namespace uking::ui
@@ -205,4 +225,17 @@ template class Delegate1<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>,
 // The exception handler dispatches exception information through a delegate event; the handler
 // itself is not decompiled yet either.
 template class DelegateEvent<const ExceptionHandler::Information&>;
+
+// Delegates that game functions which are not decompiled yet construct, or that the original
+// explicitly instantiated. Their out-of-line copies would not be emitted otherwise.
+template class Delegate1<uking::frm::RootTask, const InfLoopChecker::InfLoopParam&>;
+template class Delegate1<ksys::gdt::SaveMgr, const ksys::res::GameSaveData::Flag&>;
+// The exact argument types of these two callbacks cannot be recovered yet (their classes are not
+// decompiled), so representative pointers are used; the argument of a void-returning delegate does
+// not affect the generated code.
+template class Delegate1<uking::behavior::SetReceivedImpulseRate, void*>;
+template class Delegate1<ksys::snd::SoundAttenuationMgr, void*>;
+// The screen-shot callback installed by Graphics::init on the graphics system; its argument is a
+// file name.
+template class Delegate1<ksys::gfx::System, const SafeStringBase<char>&>;
 }  // namespace sead
