@@ -262,6 +262,7 @@ public:
     using Base::Base;
     // NON_MATCHING: when the return type does not fit in a single machine word, the compiler
     // emits a call frame instead of a tail call and materialises the unbound fallback differently.
+    // It also re-normalises an argument of type bool before the call, which the original does not.
     R invoke(A1 a1, A2 a2) override { return operator()(a1, a2); }
     R operator()(A1 a1, A2 a2) const
     {

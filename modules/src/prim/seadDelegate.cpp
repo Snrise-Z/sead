@@ -178,7 +178,9 @@ namespace uking::ui
 class MainStaminaGaugePart;
 class PauseQuest_00;
 class PictureLoader;
+class ScreenPauseMenuInfo;
 class ScreenSaveTransferWindow;
+class ScreenShopInfo;
 class StaminaGaugePart;
 }  // namespace uking::ui
 
@@ -206,11 +208,23 @@ template class Delegate2RFunc<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bo
 // cannot be recovered from the delegate's interface are representative.
 template class Delegate2R<uking::frm::LayerFactory, void*, void*, void*>;
 template class Delegate2R<uking::ui::PauseQuest_00, void*, void*, void*>;
+// The root task installs a callback that allocates a LookAtCamera holder. The class that owns the
+// callback is only forward-declared here, so the instantiation forces the out-of-line copy into the
+// library.
+template class Delegate2R<uking::frm::RootTask, void*, void*, void*>;
+// The pause menu and shop info screens build delegates around a null callback; the classes are not
+// decompiled yet, so representative pointer arguments are used (they do not affect the generated
+// code) and the return type is bool as recovered from the original.
+template class Delegate2R<uking::ui::ScreenPauseMenuInfo, void*, void*, bool>;
+template class Delegate2R<uking::ui::ScreenShopInfo, void*, void*, bool>;
 template class Delegate2R<ksys::tera::Scene, Thread*, s64, Vector3f>;
 template class Delegate2R<ksys::tera::Scene, void*, void*, Vector3f>;
 template class Delegate2R<ksys::tera::Scene, SafeStringBase<char>&, GameConfig::ParamValueType&,
                           Vector3f>;
 template class Delegate2R<ksys::tera::Scene, s32, s32, Vector3f>;
+// The terrain scene's draw-pass-noop callback; its argument types cannot be recovered yet, so a
+// representative pair is used (it does not affect the generated code).
+template class Delegate2R<ksys::tera::Scene, s32, void*, Vector3f>;
 
 // The function delegate whose user is not decompiled yet; instantiating it forces its out-of-line
 // clone into the library.
