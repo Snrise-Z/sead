@@ -77,6 +77,7 @@ class NodeMap;
 namespace uking
 {
 class SaveSystem;
+class TerrainPatchPool;
 class Title;
 }  // namespace uking
 
@@ -106,6 +107,7 @@ namespace uking::ui
 class MainStaminaGaugePart;
 class PauseQuest_00;
 class PictureLoader;
+class ScreenSaveTransferWindow;
 class StaminaGaugePart;
 }  // namespace uking::ui
 
@@ -142,6 +144,16 @@ template class Delegate2R<ksys::tera::Scene, s32, s32, Vector3f>;
 // The function delegate whose user is not decompiled yet; instantiating it forces its out-of-line
 // clone into the library.
 template class Delegate2RFunc<float, float, u16>;
+
+// Delegates that are constructed locally by game functions which are not decompiled yet, so the
+// instantiations they would normally produce are forced here instead. The arguments of a
+// void-returning delegate do not affect the generated code, so the ones that cannot be recovered
+// from the delegate's interface are representative.
+template class Delegate2<uking::TerrainPatchPool, void*, void*>;
+
+// The delegate thread that download_InputingPasswordRun starts; its argument types are known from
+// the DelegateThread interface it is passed to.
+template class Delegate2<uking::ui::ScreenSaveTransferWindow, Thread*, s64>;
 
 // The classes that own the following delegates (SaveSystem, the stamina gauge parts) are still
 // being decompiled, so the instantiations they would normally produce are forced here instead.
