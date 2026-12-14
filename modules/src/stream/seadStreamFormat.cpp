@@ -506,4 +506,181 @@ void TextStreamFormat::writeU8(StreamSrc* src, Endian::Types, u8 value)
     src->write(mSeparator.cstr(), 1);
 }
 
+void TextStreamFormat::writeU16(StreamSrc* src, Endian::Types, u16 value)
+{
+    FixedSafeString<32> str;
+    str.format("%u", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeU32(StreamSrc* src, Endian::Types, u32 value)
+{
+    FixedSafeString<32> str;
+    str.format("%u", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeU64(StreamSrc* src, Endian::Types, u64 value)
+{
+    FixedSafeString<32> str;
+    str.format("%llu", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeS8(StreamSrc* src, Endian::Types, s8 value)
+{
+    FixedSafeString<32> str;
+    str.format("%d", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeS16(StreamSrc* src, Endian::Types, s16 value)
+{
+    FixedSafeString<32> str;
+    str.format("%d", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeS32(StreamSrc* src, Endian::Types, s32 value)
+{
+    FixedSafeString<32> str;
+    str.format("%d", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeS64(StreamSrc* src, Endian::Types, s64 value)
+{
+    FixedSafeString<32> str;
+    str.format("%lld", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeF32(StreamSrc* src, Endian::Types, f32 value)
+{
+    FixedSafeString<32> str;
+    str.format("%.8f", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeBit(StreamSrc* src, const void* data, u32 bits)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    sBuffer = "0b"_str;
+
+    const u8* dataU8 = static_cast<const u8*>(data);
+    u32 byteCount = (bits + 7) / 8;
+    for (u32 i = 0; i < byteCount; i++)
+    {
+        u32 bitCount = bits - i * 8;
+        if (bitCount > 8)
+            bitCount = 8;
+
+        for (s32 j = static_cast<s32>(bitCount) - 1; j >= 0; j--)
+        {
+            if (dataU8[i] & (1 << j))
+                sBuffer.append('1');
+            else
+                sBuffer.append('0');
+        }
+    }
+
+    src->write(sBuffer.cstr(), bits + 2);
+    src->write(mSeparator.cstr(), 1);
+}
+
+// NON_MATCHING: the compiler duplicates the quote test and re-evaluates the character in the
+// fall-through path; the emitted characters are identical.
+void TextStreamFormat::writeString(StreamSrc* src, const SafeString& str, u32 size)
+{
+    u32 strSize = str.calcLength();
+    if (strSize > size)
+        strSize = size;
+
+    char quote = '"';
+    char backslash = '\\';
+    src->write(&quote, 1);
+
+    for (u32 i = 0; i < strSize; i++)
+    {
+        if (str[i] == '"')
+            src->write(&backslash, 1);
+
+        src->write(&str[i], 1);
+    }
+
+    src->write(&quote, 1);
+}
+
+// NON_MATCHING: the encoded size is recomputed after the buffer call instead of being kept across
+// it, and the division is scheduled slightly differently; the same bytes are produced.
+void TextStreamFormat::writeMemBlock(StreamSrc* src, const void* buffer, u32 size)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    sBuffer.clear();
+
+    u32 encodedSize = (size / 3 + (size % 3 != 0 ? 1 : 0)) * 4;
+    if (encodedSize + 1 >= static_cast<u32>(sBuffer.getBufferSize()))
+        return;
+
+    char* buf = sBuffer.getBuffer();
+    buf[encodedSize] = '\0';
+    Base64::encode(buf, buffer, size, false);
+
+    src->write("\"", 1);
+    src->write(sBuffer.cstr(), sBuffer.calcLength());
+    src->write("\"", 1);
+    src->write(mSeparator.cstr(), 1);
+}
+
+void TextStreamFormat::writeDecorationText(StreamSrc* src, const SafeString& text)
+{
+    u32 length = text.calcLength();
+    src->write(text.cstr(), length);
+}
+
+void TextStreamFormat::writeNullChar(StreamSrc* src)
+{
+    char c = '\0';
+    src->write(&c, 1);
+}
+
+void TextStreamFormat::skip(StreamSrc* src, u32)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+    getNextData_(src);
+}
+
+void TextStreamFormat::rewind(StreamSrc* src)
+{
+    src->rewind();
+}
+
+void TextStreamFormat::flush(StreamSrc*) {}
+
 }  // namespace sead
