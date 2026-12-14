@@ -11,6 +11,11 @@ set_property(
 )
 
 add_library(sead OBJECT
+  include/audio/seadAudioMgr.h
+  include/audio/seadAudioResetter.h
+  include/audio/seadAudioSubsetBase.h
+  modules/src/audio/seadAudioResetter.cpp
+
   include/basis/seadNew.h
   include/basis/seadRawPrint.h
   include/basis/seadTypes.h
