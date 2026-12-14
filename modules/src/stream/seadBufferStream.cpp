@@ -148,4 +148,10 @@ BufferWriteStream::~BufferWriteStream()
     setSrc(nullptr);
 }
 
+BufferMultiByteTextWriteStream::~BufferMultiByteTextWriteStream()
+{
+    flush();
+    setSrc(nullptr);
+}
+
 }  // namespace sead
