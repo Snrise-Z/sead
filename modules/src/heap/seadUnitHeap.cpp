@@ -271,8 +271,9 @@ void UnitHeap::dump() const
                                                 isLockEnabled());
 }
 
-// NON_MATCHING: codegen only: append(char, count) is out-of-line in this sead version, so the
-// indentation is built with calls rather than inline loops, changing the frame and register usage.
+// NON_MATCHING: codegen only: the default construction of the FixedSafeString<128> used for the
+// output differs: the original zero-fills the whole 128-byte string buffer, while the current
+// library only writes the terminator byte(s), changing the frame size and register usage.
 void UnitHeap::dumpYAML(WriteStream& stream, int i) const
 {
     ConditionalScopedLock<CriticalSection> lock(const_cast<CriticalSection*>(&mCS),

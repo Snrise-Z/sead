@@ -52,12 +52,24 @@ public:
 
 protected:
     FrameHeap(const SafeString& name, Heap* parent, void* address, size_t size,
-              HeapDirection direction, bool);
+              HeapDirection direction, bool enable_lock);
     ~FrameHeap() override;
 
     void initialize_();
-    void* getAreaStart_() const;
-    void* getAreaEnd_() const;
+
+    void* getAreaStart_() const
+    {
+        if (mDirection == cHeapDirection_Forward)
+            return reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(mStart) + sizeof(FrameHeap));
+        return mStart;
+    }
+
+    void* getAreaEnd_() const
+    {
+        const size_t offset =
+            mDirection == cHeapDirection_Forward ? mSize : mSize - sizeof(FrameHeap);
+        return reinterpret_cast<void*>(offset + reinterpret_cast<uintptr_t>(mStart));
+    }
 
     size_t adjustBack_();
 
