@@ -376,7 +376,15 @@ target_compile_options(sead PRIVATE -Wall -Wextra -Wdeprecated)
 target_compile_options(sead PRIVATE -Wno-invalid-offsetof)
 target_include_directories(sead PUBLIC include/)
 target_include_directories(sead PRIVATE ../../src)
+target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/agl/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/nnsdk/lib/gfx/src)
+
+# The original applies more loop unrolling to the large SafeArray constructor emitted in
+# seadSafeArray.cpp; the extra unroll count reproduces that code shape more closely (clang-only flag).
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  set_source_files_properties(modules/src/container/seadSafeArray.cpp
+    PROPERTIES COMPILE_FLAGS "-mllvm -unroll-count=40")
+endif()
 
 if(SEAD_DEBUG)
   target_compile_definitions(sead PUBLIC SEAD_DEBUG=1)
