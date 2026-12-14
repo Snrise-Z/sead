@@ -49,6 +49,7 @@ namespace gsys
 {
 class ModelDrawObj;
 class ModelSceneShadow;
+class ModelUnit;
 class ModelUnitCallbackArg;
 class SystemTask;
 }  // namespace gsys
@@ -56,9 +57,16 @@ class SystemTask;
 namespace ksys
 {
 class Graphics;
+class ModelPicker;
+class OverlayArenaSystem;
 class OverlayArenaSystemS2;
 class TaskRemoveCallbackContext;
 }  // namespace ksys
+
+namespace ksys::frm
+{
+class MCMgr;
+}  // namespace ksys::frm
 
 namespace ksys::act
 {
@@ -125,6 +133,7 @@ class NodeMap;
 
 namespace uking
 {
+class GameSceneTaskMgr;
 class GzipDecompressJob;
 class PosTrackerUploadScheduler;
 class SaveDeleteJob;
@@ -294,6 +303,22 @@ template class Delegate1R<uking::ai::ClusterRenderCheckTag, const gsys::ModelUni
 template class Delegate1R<uking::SaveTransferArchiveJob, void*, bool>;
 template class Delegate1R<uking::GzipDecompressJob, void*, bool>;
 template class Delegate1R<uking::SaveDeleteJob, void*, bool>;
+
+// Delegates owned by framework/task-manager classes that are not decompiled far enough to
+// instantiate them themselves, so their out-of-line copies would not be emitted otherwise. The
+// argument type does not affect the generated invoke/clone code, so a representative pointer is
+// used where the bound function's signature cannot be recovered; the return type is known to be
+// bool from the generated code.
+template class Delegate1R<ksys::frm::MCMgr, void*, bool>;
+template class Delegate1R<ksys::OverlayArenaSystem, void*, bool>;
+template class Delegate1R<uking::GameSceneTaskMgr, void*, bool>;
+
+// ModelPicker's two model-unit callbacks were compiled to two identical out-of-line copies of the
+// same Delegate1R instantiation; C++ only produces one per type, so a second (code-equivalent)
+// instantiation is forced for the other copy. Only the callback signature affects the generated
+// invoke/clone code, so the second owner is representative.
+template class Delegate1R<ksys::ModelPicker, const gsys::ModelUnitCallbackArg&, bool>;
+template class Delegate1R<gsys::ModelUnit, const gsys::ModelUnitCallbackArg&, bool>;
 
 // Delegates that a class binds to one of its own methods; the owning classes are only
 // forward-declared here, so the instantiation forces their out-of-line copies into the library.
