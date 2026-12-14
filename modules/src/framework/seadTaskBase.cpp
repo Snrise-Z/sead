@@ -13,6 +13,21 @@ TaskBase::CreateArg::CreateArg() = default;
 
 TaskBase::CreateArg::CreateArg(const TaskClassID& factory) : factory(factory) {}
 
+TaskBase::MgrTaskArg::MgrTaskArg(const TaskClassID& classID) : CreateArg(classID)
+{
+    const s32 num = HeapMgr::getRootHeapNum();
+    for (s32 i = 0; i < num; i++)
+        heap_policies.mPolicies[i].adjust = true;
+
+    for (s32 i = 0; i < num; i++)
+        heap_policies.mPolicies[i].dont_create = i != 0;
+}
+
+TaskBase::SystemMgrTaskArg::SystemMgrTaskArg(const TaskClassID& classID) : MgrTaskArg(classID)
+{
+    tag = cSystem;
+}
+
 TaskBase::TaskBase(const TaskConstructArg& arg, const char* name)
     : TTreeNode<TaskBase*>(this), IDisposer(), INamable(), mParameter(arg.param),
       mTaskListNode(this), mHeapArray(*arg.heap_array), mTaskMgr(arg.mgr)

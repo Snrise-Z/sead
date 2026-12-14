@@ -25,6 +25,9 @@ void GameConfig::FileWriteCallback::save()
 using ConfigParamContext = StrTreeMap<64, GameConfig::ParamValueType>::ForEachConstContext<
     Delegate2<GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>>;
 using ConfigParamDelegate = Delegate1<ConfigParamContext, TreeMapNode<SafeStringBase<char>>*>;
+// GameConfig::writeStream stores &ForEachConstContext::call in its delegate, so instantiating the
+// traversal alone is not enough to emit the callback.
+template void ConfigParamContext::call(TreeMapNode<SafeStringBase<char>>* node);
 template void TreeMapImpl<SafeStringBase<char>>::forEach<ConfigParamDelegate>(
     TreeMapNode<SafeStringBase<char>>* node, const ConfigParamDelegate& fun);
 }  // namespace sead
