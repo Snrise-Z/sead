@@ -402,24 +402,71 @@ public:
     }
 
     /// Sort elements with indices in [start_idx .. end_idx] using heapsort.
-    void heapSort(s32 start_idx, s32 end_idx)
+    // NON_MATCHING: the compiler derives the half-length used to start the first heapify pass with
+    // an extra addition and a conditional select over the length instead of a conditional
+    // increment; the quotient and the sorted order are identical.
+    template <typename Cmp>
+    void heapSort(Cmp&& cmp, s32 start_idx, s32 end_idx)
     {
-        if (start_idx >= mSize || end_idx >= mSize || end_idx - start_idx < 1)
+        if (u32(mSize) <= u32(start_idx) || u32(mSize) <= u32(end_idx))
             return;
-        // FIXME: Nintendo implemented heap sort manually without using <algorithm>
-        std::make_heap(mBuffer + start_idx, mBuffer + end_idx);
-        std::sort_heap(mBuffer + start_idx, mBuffer + end_idx);
+
+        if (end_idx - start_idx < 1)
+            return;
+
+        const s32 n = end_idx - start_idx + 1;
+        T* ptrs = mBuffer + start_idx;
+
+        // Build the heap.
+        for (s32 k = n / 2; k >= 1; --k)
+        {
+            T value = ptrs[k - 1];
+            s32 child = 2 * k;
+            s32 j = k;
+            while (child <= n)
+            {
+                if (child < n && cmp(&ptrs[child - 1], &ptrs[child]) < 0)
+                    ++child;
+                if (cmp(&value, &ptrs[child - 1]) >= 0)
+                    break;
+                ptrs[j - 1] = ptrs[child - 1];
+                j = child;
+                child = 2 * j;
+            }
+            ptrs[j - 1] = value;
+        }
+
+        // Repeatedly move the largest element to the end and restore the heap.
+        s32 m = n;
+        do
+        {
+            T value = ptrs[m - 1];
+            ptrs[m - 1] = ptrs[0];
+            s32 child = 2;
+            s32 j = 1;
+            while (child < m)
+            {
+                if (child < m - 1 && cmp(&ptrs[child - 1], &ptrs[child]) < 0)
+                    ++child;
+                if (cmp(&value, &ptrs[child - 1]) >= 0)
+                    break;
+                ptrs[j - 1] = ptrs[child - 1];
+                j = child;
+                child = 2 * j;
+            }
+            ptrs[j - 1] = value;
+        } while (--m >= 2);
     }
 
     /// Sort elements with indices in [start_idx .. end_idx] using heapsort.
+    void heapSort(s32 start_idx, s32 end_idx) { heapSort(compareT, start_idx, end_idx); }
+
+    /// Sort elements with indices in [start_idx .. end_idx] using heapsort.
+    // Convenience overload for callers that pass the comparator last; the pointer is dereferenced
+    // so that the comparator-first template above is instantiated for the function itself.
     void heapSort(s32 start_idx, s32 end_idx, CompareCallback cmp)
     {
-        if (start_idx >= mSize || end_idx >= mSize || end_idx - start_idx < 1)
-            return;
-        // FIXME: Nintendo implemented heap sort manually without using <algorithm>
-        const auto cmp_ = [cmp](const T& a, const T& b) { return cmp(&a, &b) < 0; };
-        std::make_heap(mBuffer + start_idx, mBuffer + end_idx, cmp_);
-        std::sort_heap(mBuffer + start_idx, mBuffer + end_idx, cmp_);
+        heapSort(*cmp, start_idx, end_idx);
     }
 
 protected:
