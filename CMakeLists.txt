@@ -127,6 +127,7 @@ add_library(sead OBJECT
   include/gfx/seadProjection.h
   include/gfx/seadTexture.h
   include/gfx/seadViewport.h
+  modules/src/gfx/nin/seadGraphicsNvn.cpp
   modules/src/gfx/nvn/seadDebugFontMgrNvn.cpp
   modules/src/gfx/nvn/seadGraphicsContext.cpp
   modules/src/gfx/seadCamera.cpp
@@ -360,6 +361,7 @@ target_compile_options(sead PRIVATE -Wall -Wextra -Wdeprecated)
 target_compile_options(sead PRIVATE -Wno-invalid-offsetof)
 target_include_directories(sead PUBLIC include/)
 target_include_directories(sead PRIVATE ../../src)
+target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/nnsdk/lib/gfx/src)
 
 if(SEAD_DEBUG)
   target_compile_definitions(sead PUBLIC SEAD_DEBUG=1)
