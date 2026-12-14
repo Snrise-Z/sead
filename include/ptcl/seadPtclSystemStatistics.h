@@ -7,11 +7,14 @@ namespace sead
 {
 namespace ptcl
 {
-/// The particle system statistics that the SDK keeps for the emitter sets it calculated.
+/// A view of the particle system statistics that the SDK keeps for the emitter sets it calculated.
 ///
-/// The statistics are members of the opaque nn::vfx::System that PtclSystem derives from, so the
-/// leading bytes are the remainder of the SDK system and the counters below are at their real
-/// offsets.  xlink2 mirrors this state for its debug output.
+/// The counters are members of the opaque nn::vfx::System that PtclSystem derives from, so the
+/// leading bytes stand for the remainder of the SDK system and the counters below sit at their
+/// real offsets.  xlink2 mirrors this state for its debug output.
+///
+/// LIBRARY GAP: nn::vfx::System should name these members directly; until it does, the statistics
+/// are reached through this view.
 struct PtclSystemStatistics
 {
     u8 _0[0x1260];  // remainder of the SDK system
