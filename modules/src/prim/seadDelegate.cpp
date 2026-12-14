@@ -9,6 +9,10 @@
 #include <framework/seadTaskBase.h>
 #include <framework/seadTaskMgr.h>
 #include <gfx/nin/seadGraphicsNvn.h>
+#include <gsys/gsysModelNW.h>
+#include <gsys/gsysModelProceduralShape.h>
+#include <gsys/gsysModelSceneEnv.h>
+#include <gsys/gsysModelSceneGI.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
@@ -16,6 +20,8 @@
 #include "Game/Actor/AI/behaviorSetReceivedImpulseRate.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/aglDepthShadow.h"
+#include "KingSystem/Graphics/aglPlanarReflection.h"
+#include "KingSystem/Graphics/aglSSSSS.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
@@ -260,4 +266,14 @@ template class Delegate1<ksys::snd::SoundAttenuationMgr, void*>;
 // The screen-shot callback installed by Graphics::init on the graphics system; its argument is a
 // file name.
 template class Delegate1<ksys::gfx::System, const SafeStringBase<char>&>;
+
+// Delegates whose owning game classes are not decompiled yet, so the out-of-line copies of their
+// interface's clone and isNoDummy would not be emitted otherwise. The argument of a void-returning
+// delegate does not affect the generated code.
+template class IDelegate1<const agl::lght::PlanarReflection::CallbackArg&>;
+template class IDelegate1<const agl::lght::SSSSS::CallbackArg&>;
+template class IDelegate1<gsys::ModelNW::BoneCallbackArg*>;
+template class IDelegate1<const gsys::ModelProceduralShape::ResetArg&>;
+template class IDelegate1<const gsys::ModelSceneEnv::ApplyCallbackArg&>;
+template class IDelegate1<gsys::ModelSceneGI::CalcLightPrePassCallbackArg&>;
 }  // namespace sead
