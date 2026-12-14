@@ -8,7 +8,6 @@
 #include <thread/seadCriticalSection.h>
 
 #include "ptcl/seadPtclHeap.h"
-#include "ptcl/seadPtclSystemStatistics.h"
 
 namespace sead
 {
@@ -16,6 +15,10 @@ namespace ptcl
 {
 class Config;
 class EmitterSet;
+
+/// The per-frame emitter and particle statistics are members of the SDK's nn::vfx::System base;
+/// this alias names the type that holds them.
+using PtclSystemStatistics = nn::vfx::System;
 
 class PtclSystem : public nn::vfx::System
 {
@@ -27,18 +30,9 @@ public:
                      const Matrix34f& model_matrix, const Vector3f& position, f32 f0, f32 f1,
                      f32 f2);
 
-    // The counters live in the nn::vfx::System base, which does not name them yet, so view the
-    // base as PtclSystemStatistics for now.  LIBRARY GAP: nn::vfx::System is missing the
-    // mEmitterSetCount..mParticleCount4 members at 0x1260..0x128c.
-    PtclSystemStatistics& getStatistics()
-    {
-        return reinterpret_cast<PtclSystemStatistics&>(*static_cast<nn::vfx::System*>(this));
-    }
-    const PtclSystemStatistics& getStatistics() const
-    {
-        return reinterpret_cast<const PtclSystemStatistics&>(
-            *static_cast<const nn::vfx::System*>(this));
-    }
+    /// The statistics are members of the nn::vfx::System base, so this just exposes the base.
+    PtclSystemStatistics& getStatistics() { return *this; }
+    const PtclSystemStatistics& getStatistics() const { return *this; }
 
 private:
     // Storage between the SDK system base and mTick so that the members below keep their real
