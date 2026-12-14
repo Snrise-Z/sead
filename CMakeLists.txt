@@ -240,7 +240,9 @@ add_library(sead OBJECT
   include/ptcl/seadPtclHeap.h
   include/ptcl/seadPtclSystem.h
   include/ptcl/seadPtclSystemStatistics.h
+  include/ptcl/seadPtclWorldScale.h
   modules/src/ptcl/seadPtclSystem.cpp
+  modules/src/ptcl/seadPtclWorldScale.cpp
 
   include/random/seadGlobalRandom.h
   include/random/seadRandom.h
