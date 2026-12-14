@@ -279,7 +279,7 @@ template <typename T>
 inline s32 SafeStringBase<T>::comparen(const SafeStringBase<T>& str, s32 n) const
 {
     assureTerminationImpl_();
-    const char* top = cstr();
+    const T* top = cstr();
     if (top == str.cstr())
         return 0;
 

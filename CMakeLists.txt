@@ -75,7 +75,9 @@ add_library(sead OBJECT
   modules/src/controller/seadPatternRumbleAddon.cpp
 
   include/debug/seadDebugMenu.h
+  include/debug/seadSeadMenuMgr.h
   modules/src/debug/seadDebugMenu.cpp
+  modules/src/debug/seadSeadMenuMgr.cpp
 
   include/devenv/seadAssertConfig.h
   include/devenv/seadEnvUtil.h
@@ -84,6 +86,7 @@ add_library(sead OBJECT
   include/devenv/seadPerformanceMgrNx.h
   include/devenv/seadPrintConfig.h
   include/devenv/seadRegionLanguageMgr.h
+  include/devenv/seadStackSymbolResolver.h
   include/devenv/seadStackTrace.h
   modules/src/devenv/seadAssertConfig.cpp
   modules/src/devenv/seadEnvUtil.cpp
@@ -256,6 +259,7 @@ add_library(sead OBJECT
   modules/src/prim/seadMemUtil.cpp
   modules/src/prim/seadSafeString.cpp
   modules/src/prim/seadSafeStringFormat.cpp
+  modules/src/prim/seadSafeStringInst.cpp
   modules/src/prim/seadStringBuilder.cpp
   modules/src/prim/seadStringUtil.cpp
 
@@ -396,6 +400,7 @@ target_include_directories(sead PUBLIC include/)
 target_include_directories(sead PRIVATE ../../src)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/agl/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/gsys/include)
+target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/xlink2/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/nnsdk/lib/gfx/src)
 
 # The original applies more loop unrolling to the large SafeArray constructor emitted in

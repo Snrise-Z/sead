@@ -4,6 +4,9 @@
 
 #include <common/aglDisplayList.h>
 #include <detail/aglUniformBlock.h>
+#include "Game/Actor/AI/aiMessageSenderPriestBossIronBallCtrl.h"
+#include "Game/Actor/AI/aiStalGiantEnemyRoot.h"
+#include "Game/StasisMgr.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "Lp/Utl/QueryInfoBuffer.h"
@@ -39,5 +42,13 @@ __attribute__((optnone)) void forceSafeArrayInstantiation()
     [[maybe_unused]] SafeArray<agl::UniformBlock, 29> safeArrayUniformBlock29;
     [[maybe_unused]] SafeArray<ksys::act::BaseProcLink, 20> safeArrayBaseProcLink20;
     [[maybe_unused]] SafeArray<ksys::act::BaseProcLink, 24> safeArrayBaseProcLink24;
+
+    // Owned by game classes (PriestBossIronBallRoot, StasisMgr, StalGiantEnemyRoot) that are not
+    // decompiled yet.
+    [[maybe_unused]] SafeArray<uking::ai::MessageSenderPriestBossIronBallCtrl, 8>
+        safeArrayIronBallCtrl;
+    [[maybe_unused]] SafeArray<uking::StasisMgr::TargetEntry, 16> safeArrayTargetEntry;
+    [[maybe_unused]] SafeArray<uking::ai::StalGiantEnemyRoot::HookBoneLink, 3>
+        safeArrayHookBoneLink;
 }
 }  // namespace sead
