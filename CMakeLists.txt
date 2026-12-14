@@ -241,6 +241,7 @@ add_library(sead OBJECT
   include/ptcl/seadPtclSystem.h
   include/ptcl/seadPtclSystemStatistics.h
   include/ptcl/seadPtclWorldScale.h
+  modules/src/ptcl/seadPtclHeap.cpp
   modules/src/ptcl/seadPtclSystem.cpp
   modules/src/ptcl/seadPtclWorldScale.cpp
 

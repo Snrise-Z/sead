@@ -1,32 +1,28 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-
-namespace nn
-{
-namespace vfx
-{
-class Heap;
-}  // namespace vfx
-}  // namespace nn
+#include <heap/seadHeap.h>
 
 namespace sead
 {
 namespace ptcl
 {
-/// Wrapper around the SDK's particle heap.
+/// Adapter that lets the SDK's particle system allocate through a sead::Heap.
 ///
 /// The SDK's nn::vfx::Heap destructor is declared out-of-line in this tree, so deriving from it
-/// would make the PtclSystem destructor emit spurious destruction calls.  Heap is therefore
-/// modelled with a trivial destructor (the SDK destructor is empty).
-class Heap  // distinct from sead::Heap: this wraps nn::vfx::Heap and is only 0x10 bytes
+/// would make the PtclSystem destructor emit spurious destruction calls. Heap is therefore
+/// modelled as a stand-alone type (the SDK destructor is empty); Alloc and Free implement the
+/// allocation entry points the SDK calls.
+class Heap  // 0x10-byte adapter, not a sead::Heap itself
 {
 public:
     virtual ~Heap() = default;
 
-    // TODO: Alloc/Free cannot be implemented until nn::vfx::Heap declares its virtuals.
+    virtual void* Alloc(size_t size, size_t alignment);
+    virtual void Free(void* ptr);
 
-    nn::vfx::Heap* mHeap;  // 0x08
+    sead::Heap* mHeap;  // 0x08
 };
+static_assert(sizeof(Heap) == 0x10, "sead::ptcl::Heap size mismatch");
 }  // namespace ptcl
 }  // namespace sead
