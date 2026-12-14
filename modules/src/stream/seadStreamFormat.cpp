@@ -1,10 +1,22 @@
 #include "stream/seadStreamFormat.h"
 
+#include <cstdio>
+
+#include "codec/seadBase64.h"
 #include "math/seadMathCalcCommon.h"
+#include "prim/seadScopedLock.h"
+#include "prim/seadStringUtil.h"
 #include "stream/seadStreamSrc.h"
+#include "thread/seadMutex.h"
 
 namespace sead
 {
+namespace
+{
+FixedSafeString<1024> sBuffer;
+Mutex sMutex;
+}  // namespace
+
 u8 BinaryStreamFormat::readU8(StreamSrc* src, Endian::Types endian)
 {
     u8 rawValue = 0;
@@ -211,4 +223,287 @@ void BinaryStreamFormat::rewind(StreamSrc* src)
 {
     src->rewind();
 }
+
+TextStreamFormat::TextStreamFormat() : mSeparator(" \t\r\n") {}
+
+TextStreamFormat::~TextStreamFormat() = default;
+
+u8 TextStreamFormat::readU8(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    u8 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseU8(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+u16 TextStreamFormat::readU16(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    u16 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseU16(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+u32 TextStreamFormat::readU32(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    u32 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseU32(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+u64 TextStreamFormat::readU64(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    u64 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseU64(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+s8 TextStreamFormat::readS8(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    s8 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseS8(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+s16 TextStreamFormat::readS16(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    s16 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseS16(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+s32 TextStreamFormat::readS32(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    s32 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseS32(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+s64 TextStreamFormat::readS64(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    s64 value = 0;
+    getNextData_(src);
+    StringUtil::tryParseS64(&value, sBuffer.cstr(), StringUtil::CardinalNumber::BaseAuto);
+
+    return value;
+}
+
+f32 TextStreamFormat::readF32(StreamSrc* src, Endian::Types)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    f32 value = 0.0f;
+    getNextData_(src);
+    if (sBuffer.calcLength() != 0)
+        sscanf(sBuffer.cstr(), "%f", &value);
+
+    return value;
+}
+
+// NON_MATCHING: basic block ordering and value tracking differ only; the control flow and every
+// buffer access are identical to the original.
+void TextStreamFormat::getNextData_(StreamSrc* src)
+{
+    sBuffer.clear();
+
+    char c;
+    if (src->read(&c, sizeof(c)) == 0)
+        return;
+
+    char prev = '\0';
+    s32 length = 0;
+    bool inQuote = false;
+
+    do
+    {
+        bool process = false;
+        if (prev == '\0')
+            process = true;
+        else if (c == prev)
+        {
+            if (prev == '*')
+                prev = '/';
+            else
+            {
+                c = mSeparator[0];
+                process = true;
+            }
+        }
+        else
+        {
+            prev = prev == '/' ? '*' : prev;
+        }
+
+        if (process)
+        {
+            if (inQuote)
+            {
+                if (c == '"')
+                {
+                    if (length < 2)
+                        return;
+                    if (sBuffer[length - 1] != '\\')
+                        return;
+                    sBuffer.copyAt(length - 1, "\"", 1);
+                }
+                else
+                {
+                    sBuffer.append(c);
+                    length++;
+                }
+                prev = '\0';
+            }
+            else if (length == 0 && c == '"')
+            {
+                length = 0;
+                inQuote = true;
+                prev = '\0';
+            }
+            else if (mSeparator.include(c) || c == '\0')
+            {
+                if (!sBuffer.isEmpty())
+                    return;
+                inQuote = false;
+                prev = '\0';
+            }
+            else
+            {
+                sBuffer.append(c);
+
+                if (sBuffer[length] == '#')
+                {
+                    sBuffer.trim(length);
+                    prev = '\n';
+                }
+                else
+                {
+                    prev = '\0';
+                    length++;
+                }
+
+                if (length >= 2 && sBuffer[length - 2] == '/')
+                {
+                    if (sBuffer[length - 1] == '/')
+                    {
+                        sBuffer.trim(length - 2);
+                        length -= 2;
+                        prev = '\n';
+                    }
+                    else if (sBuffer[length - 1] == '*')
+                    {
+                        sBuffer.trim(length - 2);
+                        length -= 2;
+                        prev = '*';
+                    }
+                }
+            }
+        }
+
+        if (src->read(&c, sizeof(c)) == 0)
+            break;
+    } while (true);
+}
+
+void TextStreamFormat::readString(StreamSrc* src, BufferedSafeString* str, u32)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    getNextData_(src);
+    str->copy(sBuffer);
+}
+
+// NON_MATCHING: the compiler coalesces the redundant string termination check and sets up the
+// arguments in a different order; the logic is identical.
+u32 TextStreamFormat::readMemBlock(StreamSrc* src, void* buffer, u32 size)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    getNextData_(src);
+
+    u32 strSize = sBuffer.calcLength();
+    size_t decodedSize = 0;
+    const char* str = sBuffer.cstr();
+    Base64::decode(buffer, size, str, strSize, &decodedSize);
+
+    return static_cast<u32>(decodedSize);
+}
+
+// NON_MATCHING: the inlined string prefix check and the way the bit accumulator is built differ;
+// the logic and output bytes are identical.
+void TextStreamFormat::readBit(StreamSrc* src, void* data, u32 bits)
+{
+    ScopedLock<Mutex> lock(&sMutex);
+
+    getNextData_(src);
+
+    SafeString str = sBuffer;
+    if (str.startsWith("0b"_str))
+        str = str.getPart(2);
+
+    s32 length = str.calcLength();
+    if (bits == 0)
+        return;
+
+    u8* dst = static_cast<u8*>(data);
+    u32 bitIndex = 0;
+    s32 charIndex = 0;
+    u8 value = 0;
+    do
+    {
+        value = (str[charIndex] == '1') | (value << 1);
+        bitIndex++;
+        if ((bitIndex & 7) == 0)
+        {
+            dst[(bitIndex >> 3) - 1] = value;
+            value = 0;
+        }
+        charIndex++;
+    } while (bitIndex < bits && charIndex != length + 1);
+
+    if ((bitIndex & 7) != 0)
+    {
+        u32 shift = bitIndex & 7;
+        dst[bitIndex >> 3] =
+            static_cast<u8>((dst[bitIndex >> 3] & static_cast<u8>(0xFF << shift)) | value);
+    }
+}
+
+void TextStreamFormat::writeU8(StreamSrc* src, Endian::Types, u8 value)
+{
+    FixedSafeString<32> str;
+    str.format("%u", value);
+
+    u32 strSize = str.calcLength();
+    src->write(str.cstr(), strSize);
+    src->write(mSeparator.cstr(), 1);
+}
+
 }  // namespace sead
