@@ -100,7 +100,7 @@ public:
     PrintFormatter& operator,(const T&);
 
     template <typename T>
-    void out(const T&, const char*, PrintOutput* output);
+    static void out(const T&, const char*, PrintOutput* output);
 
 protected:
     bool proceedToFormatMark_(char*);
@@ -118,6 +118,15 @@ inline PrintFormatter& flush(PrintFormatter& formatter)
 {
     formatter.flush();
     return formatter;
+}
+
+// The game inlines this operator, so it is defined here rather than in a translation unit.
+inline PrintFormatter &PrintFormatter::operator,(u32 value)
+{
+    char buf[0x40];
+    if (proceedToFormatMark_(buf))
+        out(value, buf[0] == 0 ? nullptr : buf, mPrintOutput);
+    return *this;
 }
 
 class StringPrintFormatter : public PrintFormatter
