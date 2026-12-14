@@ -2,6 +2,7 @@
 #include <basis/seadNew.h>
 #include <basis/seadRawPrint.h>
 #include <container/seadPtrArray.h>
+#include <prim/seadSafeString.h>
 
 namespace sead
 {
@@ -205,5 +206,15 @@ void PtrArrayImpl::heapSort(CompareCallbackImpl cmp)
 // TODO: PtrArrayImpl::uniq
 
 // TODO: PtrArrayImpl::binarySearch
+
+// This translation unit forces the emission of the PtrArray members that the game instantiates
+// for strings; the game classes that call them have not been decompiled yet.
+// NON_MATCHING: register allocation and instruction scheduling differ; the sorted result is
+// identical.
+template void PtrArray<SafeString>::sort();
+// NON_MATCHING: the two loop counters of the extraction pass are initialised in the opposite
+// order and registers are allocated differently; the heap and the sorted order are identical.
+template void PtrArray<SafeString>::heapSort();
+template s32 PtrArray<SafeString>::binarySearch(const SafeString*) const;
 
 }  // namespace sead

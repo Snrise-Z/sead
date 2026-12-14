@@ -162,26 +162,115 @@ protected:
     void insertArray(s32 idx, void* array, s32 array_length, s32 elem_size);
     bool checkInsert(s32 idx, s32 num);
 
+    // Nintendo's sort is a bidirectional bubble sort. The range is narrowed using the position
+    // of the last swap so that already-sorted elements are not visited again.
+    // NON_MATCHING: for T = SafeString the compiler allocates registers differently and schedules
+    // the swaps in a different order; the sorted result is identical.
     template <typename T>
     void sort(s32 (*cmpT)(const T* a, const T* b))
     {
-        // Symbols show that `sort()` accepts a `void*` comparer, but needs to receive a `T*`
-        // comparer in order to match SMO. This overload exists to safely accept a `T*` comparer.
-        // This cast is UB, but we know that `cmpT` and `cmpVoid` have the same representation.
-        auto cmpVoid = reinterpret_cast<s32 (*)(const void*, const void*)>(cmpT);
-        sort(cmpVoid);
+        if (mPtrNum < 2)
+            return;
+
+        void** ptrs = mPtrs;
+        s32 begin = 0;
+        s32 end = mPtrNum - 1;
+
+        while (begin < end)
+        {
+            // Bubble larger elements towards the end of the range.
+            s32 last_swap = begin;
+            for (s32 i = begin; i < end; ++i)
+            {
+                if (cmpT(static_cast<const T*>(ptrs[i]), static_cast<const T*>(ptrs[i + 1])) > 0)
+                {
+                    void* tmp = ptrs[i];
+                    ptrs[i] = ptrs[i + 1];
+                    ptrs[i + 1] = tmp;
+                    last_swap = i;
+                }
+            }
+
+            if (last_swap <= begin)
+                return;
+
+            end = last_swap;
+
+            // Bubble smaller elements towards the start of the range.
+            s32 last_swap2 = last_swap;
+            for (s32 j = last_swap; j > begin; --j)
+            {
+                if (cmpT(static_cast<const T*>(ptrs[j]), static_cast<const T*>(ptrs[j - 1])) < 0)
+                {
+                    void* tmp = ptrs[j];
+                    ptrs[j] = ptrs[j - 1];
+                    ptrs[j - 1] = tmp;
+                    last_swap2 = j;
+                }
+            }
+
+            begin = last_swap2;
+            if (begin == last_swap)
+                return;
+        }
     }
 
     void sort(CompareCallbackImpl cmp);
 
+    // NON_MATCHING: for T = SafeString the two loop counters of the extraction pass are
+    // initialised in the opposite order and registers are allocated differently; the heap and the
+    // sorted order are identical.
     template <typename T>
-    void heapSort(s32 (*cmpT)(const T* a, const T* b))
+    __attribute__((always_inline)) void heapSort(s32 (*cmpT)(const T* a, const T* b))
     {
-        // Symbols show that `sort()` accepts a `void*` comparer, but needs to receive a `T*`
-        // comparer in order to match SMO. This overload exists to safely accept a `T*` comparer.
-        // This cast is UB, but we know that `cmpT` and `cmpVoid` have the same representation.
-        auto cmpVoid = reinterpret_cast<s32 (*)(const void*, const void*)>(cmpT);
-        heapSort(cmpVoid);
+        const s32 n = mPtrNum;
+        if (n < 2)
+            return;
+
+        void** ptrs = mPtrs;
+
+        // Build the heap.
+        s32 k = n / 2;
+        do
+        {
+            void* value = ptrs[k - 1];
+            s32 child = 2 * k;
+            s32 j = k;
+            while (child <= n)
+            {
+                if (child < n && cmpT(static_cast<const T*>(ptrs[child - 1]),
+                                      static_cast<const T*>(ptrs[child])) < 0)
+                    ++child;
+                if (cmpT(static_cast<const T*>(value), static_cast<const T*>(ptrs[child - 1])) >= 0)
+                    break;
+                ptrs[j - 1] = ptrs[child - 1];
+                j = child;
+                child = 2 * j;
+            }
+            ptrs[j - 1] = value;
+        } while (--k >= 1);
+
+        // Repeatedly move the maximum to the end and restore the heap.
+        s32 m = n;
+        do
+        {
+            void* value = ptrs[m - 1];
+            ptrs[m - 1] = ptrs[0];
+            s32 child = 2;
+            s32 j = 1;
+            while (child < m)
+            {
+                if (child < m - 1 && cmpT(static_cast<const T*>(ptrs[child - 1]),
+                                          static_cast<const T*>(ptrs[child])) < 0)
+                    ++child;
+                if (cmpT(static_cast<const T*>(value), static_cast<const T*>(ptrs[child - 1])) >= 0)
+                    break;
+                ptrs[j - 1] = ptrs[child - 1];
+                j = child;
+                child = 2 * j;
+            }
+            ptrs[j - 1] = value;
+        } while (--m >= 2);
     }
     void heapSort(CompareCallbackImpl cmp);
 
@@ -252,10 +341,18 @@ public:
 
     using CompareCallback = s32 (*)(const T*, const T*);
 
+    // NON_MATCHING: for T = SafeString the compiler allocates registers differently and schedules
+    // the swaps in a different order; the sorted result is identical.
     void sort() { sort(compareT); }
     void sort(CompareCallback cmp) { PtrArrayImpl::sort<T>(cmp); }
+    // NON_MATCHING: for T = SafeString the two loop counters of the extraction pass are
+    // initialised in the opposite order and registers are allocated differently; the heap and the
+    // sorted order are identical.
     void heapSort() { heapSort(compareT); }
-    void heapSort(CompareCallback cmp) { PtrArrayImpl::heapSort<T>(cmp); }
+    __attribute__((always_inline)) void heapSort(CompareCallback cmp)
+    {
+        PtrArrayImpl::heapSort<T>(cmp);
+    }
 
     bool equal(const PtrArray& other, CompareCallback cmp) const
     {
@@ -354,7 +451,7 @@ protected:
         return compareT(static_cast<const T*>(a), static_cast<const T*>(b));
     }
 
-    static s32 compareT(const T* a, const T* b)
+    __attribute__((always_inline)) static s32 compareT(const T* a, const T* b)
     {
         if (*a < *b)
             return -1;
