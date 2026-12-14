@@ -15,19 +15,22 @@ class UniformBlockBuffer
 public:
     void swap(u32 temp, u32 size)
     {
-        _4 = temp;
+        mLastSwapOffset = temp;
         if (temp + size < size)
         {
             u32 mod = temp % size;
-            _4 = mod;
-            _0 = mod;
+            mLastSwapOffset = mod;
+            mOffset = mod;
         }
     }
 
-    u32 get_0() const { return _0; }
+    u32 getOffset() const { return mOffset; }
+    u32 fetchAddOffset(u32 size) { return mOffset.fetchAdd(size); }
+    u32 getLastSwapOffset() const { return mLastSwapOffset; }
 
 private:
-    Atomic<u32> _0, _4;
+    Atomic<u32> mOffset;
+    Atomic<u32> mLastSwapOffset;
 };
 
 // unknown contents and size

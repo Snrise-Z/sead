@@ -2445,6 +2445,32 @@ void Matrix44CalcCommon<T>::multiply(Base& o, const Base& a, const Mtx34& b)
     o.m[3][3] = a41 * b14 + a42 * b24 + a43 * b34 + a44;
 }
 
+#ifdef __aarch64__
+
+template <>
+inline void Matrix44CalcCommon<f32>::multiply(Base& o, const Base& a, const Mtx34& b)
+{
+    auto b0 = vld1q_f32(b.m[0]);
+    auto b1 = vld1q_f32(b.m[1]);
+    auto b2 = vld1q_f32(b.m[2]);
+
+    for (int i = 0; i < 4; ++i)
+    {
+        auto ai = vld1q_f32(a.m[i]);
+
+        float32x4_t c;
+
+        c = vmulq_laneq_f32(b0, ai, 0);
+        c = vfmaq_laneq_f32(c, b1, ai, 1);
+        c = vfmaq_laneq_f32(c, b2, ai, 2);
+        c += vcopyq_laneq_f32(vmovq_n_f32(0), 3, vmovq_n_f32(ai[3]), 1);
+
+        vst1q_f32(o.m[i], c);
+    }
+}
+
+#endif
+
 template <typename T>
 void Matrix44CalcCommon<T>::transpose(Base& o)
 {

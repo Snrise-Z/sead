@@ -38,8 +38,8 @@ private:
     const void* mFileData = nullptr;
     NVNbuffer mBuffer2;
     void* mBuffer2Map = nullptr;
-    UniformBlockBuffer mUniformBlockBuffer;
-    bool _530 = false;
+    mutable UniformBlockBuffer mUniformBlockBuffer;
+    mutable bool mUniformBlockFull = false;
 };
 static_assert(sizeof(DebugFontMgrJis1Nvn) == 0x538);
 
@@ -76,8 +76,8 @@ private:
     u32 _4e4;
     NVNbuffer buffer2;
     void* buffer2Map = nullptr;
-    UniformBlockBuffer mUniformBlockBuffer;
-    bool _528 = 0;
+    mutable UniformBlockBuffer mUniformBlockBuffer;
+    mutable bool mUniformBlockFull = false;
 };
 static_assert(sizeof(DebugFontMgrNvn) == 0x530);
 }  // namespace sead
