@@ -195,11 +195,17 @@ class Delegate1 : public DelegateBase<T, void (T::*)(A1), IDelegate1<A1>>
 public:
     using Base = DelegateBase<T, void (T::*)(A1), IDelegate1<A1>>;
     using Base::Base;
+    // NON_MATCHING: for one instantiation the register allocator picks a different scratch
+    // register to hold the member function pointer while the object is being adjusted; there is no
+    // semantic difference.
     void invoke(A1 a1) override { operator()(a1); }
     void operator()(A1 a1) const
     {
+        // T may be const-qualified. The stored member function pointer is then a pointer to a
+        // member function of the unqualified class, so the const has to be cast away to call it.
         if (this->mInstance && this->mFunctionPtr)
-            return (this->mInstance->*(this->mFunctionPtr))(a1);
+            return (const_cast<std::remove_const_t<T>*>(this->mInstance)->*(this->mFunctionPtr))(
+                a1);
     }
     Delegate1* clone(Heap* heap) const override { return new (heap) Delegate1(*this); }
 };

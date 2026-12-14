@@ -352,6 +352,7 @@ target_compile_options(sead PRIVATE -fno-strict-aliasing)
 target_compile_options(sead PRIVATE -Wall -Wextra -Wdeprecated)
 target_compile_options(sead PRIVATE -Wno-invalid-offsetof)
 target_include_directories(sead PUBLIC include/)
+target_include_directories(sead PRIVATE ../../src)
 
 if(SEAD_DEBUG)
   target_compile_definitions(sead PUBLIC SEAD_DEBUG=1)

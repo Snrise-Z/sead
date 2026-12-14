@@ -1,14 +1,20 @@
 #include <prim/seadDelegate.h>
 
+#include <container/seadStrTreeMap.h>
 #include <devenv/seadExceptionHandler.h>
 #include <devenv/seadGameConfig.h>
 #include <devenv/seadPrintConfig.h>
 #include <framework/nx/seadGameFrameworkNx.h>
 #include <framework/seadTaskBase.h>
 #include <framework/seadTaskMgr.h>
+#include <gfx/nin/seadGraphicsNvn.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
+
+#include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Graphics/aglDepthShadow.h"
+#include "KingSystem/World/worldTimeMgr.h"
 
 namespace sead
 {
@@ -16,8 +22,19 @@ class FaderTaskBase;
 class Task;
 }  // namespace sead
 
+namespace al
+{
+class ActorResource;
+}  // namespace al
+
+namespace agl::lyr
+{
+class RenderInfo;
+}  // namespace agl::lyr
+
 namespace gsys
 {
+class ModelSceneShadow;
 class SystemTask;
 }  // namespace gsys
 
@@ -95,6 +112,19 @@ template class DelegateR<uking::SaveSystem, bool>;
 template class DelegateR<uking::SaveSystem, const SafeStringBase<char>&>;
 template class DelegateR<uking::ui::MainStaminaGaugePart, bool>;
 template class DelegateR<uking::ui::StaminaGaugePart, bool>;
+
+// Delegates constructed by classes that are still being decompiled (graphics, actors, saving), so
+// the instantiations they would normally produce are forced here instead.
+template class Delegate1<const gsys::ModelSceneShadow, const agl::sdw::DepthShadow::CallbackArg&>;
+template class Delegate1<const gsys::SystemTask, const agl::lyr::RenderInfo&>;
+template class Delegate1<FaderTaskBase, TaskBase*>;
+template class Delegate1<GraphicsNvn, const GraphicsNvn::NvnDebugCallbackParam&>;
+template class Delegate1<StrTreeMap<128, al::ActorResource*>, TreeMapNode<SafeString>*>;
+template class Delegate1<StrTreeMap<64, GameConfig::ParamValueType>::ForEachConstContext<Delegate2<
+                             GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>>,
+                         TreeMapNode<SafeString>*>;
+template class Delegate1<uking::SaveSystem, ksys::gdt::Manager::ResetEvent*>;
+template class Delegate1<uking::SaveSystem, const ksys::world::TimeMgr::NewDayEvent&>;
 
 // Instances of these delegates are members of game classes that are not decompiled yet, so their
 // out-of-line copies would not be emitted otherwise.
