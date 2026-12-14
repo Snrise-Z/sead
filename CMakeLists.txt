@@ -66,6 +66,9 @@ add_library(sead OBJECT
   modules/src/controller/seadControllerWrapperBase.cpp
   modules/src/controller/seadPatternRumbleAddon.cpp
 
+  include/debug/seadDebugMenu.h
+  modules/src/debug/seadDebugMenu.cpp
+
   include/devenv/seadAssertConfig.h
   include/devenv/seadEnvUtil.h
   include/devenv/seadExceptionHandler.h

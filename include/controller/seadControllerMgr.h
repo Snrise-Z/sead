@@ -72,6 +72,8 @@ public:
 
     s32 findControllerPort(const Controller* controller) const;
 
+    s32 getControllerNum() const { return mControllers.size(); }
+
     Framework* getFramework() const;
 
     Controller* getController(int port) { return mControllers[port]; }

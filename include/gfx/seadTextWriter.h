@@ -23,7 +23,7 @@ public:
     TextWriter(DrawContext* context, const Viewport* viewport);
     virtual ~TextWriter();
 
-    FontBase* getDefaultFont();
+    static FontBase* getDefaultFont();
     static void setDefaultFont(FontBase* font);
     static void setupGraphics(DrawContext* context);
     void getCursorFromTopLeft(Vector2f* pos) const;
