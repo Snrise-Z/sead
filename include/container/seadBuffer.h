@@ -188,6 +188,7 @@ public:
         return false;
     }
 
+    // NON_MATCHING: element construction uses different instruction selection than the original.
     bool tryAllocBuffer(s32 size, Heap* heap, s32 alignment = sizeof(void*))
     {
         SEAD_ASSERT(mBuffer == nullptr);
