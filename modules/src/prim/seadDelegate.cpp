@@ -26,6 +26,7 @@
 #include "KingSystem/Graphics/aglPlanarReflection.h"
 #include "KingSystem/Graphics/aglSSSSS.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
+#include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
 namespace sead
@@ -109,6 +110,11 @@ namespace ksys::tera
 class Scene;
 }  // namespace ksys::tera
 
+namespace ksys::xlink
+{
+class System;
+}  // namespace ksys::xlink
+
 namespace ksys::vlt
 {
 class CameraMgrTask;
@@ -119,8 +125,11 @@ class NodeMap;
 
 namespace uking
 {
+class GzipDecompressJob;
 class PosTrackerUploadScheduler;
+class SaveDeleteJob;
 class SaveSystem;
+class SaveTransferArchiveJob;
 class StageSelect;
 class TerrainPatchPool;
 class Title;
@@ -133,6 +142,7 @@ class AreaActorObserveByGroup;
 
 namespace uking::act
 {
+class PlayerRagdollPhysics;
 class PreyNavCostModifier;
 }  // namespace uking::act
 
@@ -275,6 +285,27 @@ template class Delegate1R<uking::action::AreaActorObserveByGroup,
                           ksys::act::ActorLinkConstDataAccess*, bool>;
 template class Delegate1R<uking::ai::ClusterRenderCheckTag, const gsys::ModelUnitCallbackArg&,
                           bool>;
+
+// ScreenSaveTransferWindow owns four delegates that each bind the run method of a different job
+// object; because the job objects have distinct types, the original emits four separate
+// out-of-line copies even though the generated invoke/clone code is identical. One of them (the
+// save-transfer-extract job) is covered by the ScreenSaveTransferWindow instantiation above; the
+// other three job classes are not decompiled yet, so their names follow the game's job functions.
+template class Delegate1R<uking::SaveTransferArchiveJob, void*, bool>;
+template class Delegate1R<uking::GzipDecompressJob, void*, bool>;
+template class Delegate1R<uking::SaveDeleteJob, void*, bool>;
+
+// Delegates that a class binds to one of its own methods; the owning classes are only
+// forward-declared here, so the instantiation forces their out-of-line copies into the library.
+template class Delegate1R<ksys::res::TextureHandleMgr::TaskRequest, void*, bool>;
+template class Delegate1R<ksys::xlink::System, void*, bool>;
+template class Delegate1R<uking::act::PlayerRagdollPhysics, void*, bool>;
+
+// Model-unit callbacks that are built while the actor is updated; the classes that own the bound
+// methods are not decompiled yet, so representative owners are used. Only the callback signature,
+// which is known from the generated code, affects the out-of-line copies.
+template class Delegate1R<gsys::ModelDrawObj, const gsys::ModelUnitCallbackArg&, bool>;
+template class Delegate1R<gsys::ShaderContext, const gsys::ModelUnitCallbackArg&, bool>;
 
 // Delegates built by the title screen, the prey navigation-cost modifier, the nearest-actor
 // searches and the Volante node map, none of which are decompiled yet.
