@@ -93,10 +93,10 @@ struct BoundBox3
     void scaleY(T sy);
     void scaleZ(T sz);
 
-private:
     Vector3 mMin;
     Vector3 mMax;
 
+private:
     static const BoundBox3<T> cUndefined;
 };
 

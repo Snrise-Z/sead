@@ -166,10 +166,12 @@ add_library(sead OBJECT
   include/math/seadMatrix.hpp
   include/math/seadMatrixCalcCommon.h
   include/math/seadMatrixCalcCommon.hpp
+  include/math/seadPlane3.h
   include/math/seadQuat.h
   include/math/seadQuat.hpp
   include/math/seadQuatCalcCommon.h
   include/math/seadQuatCalcCommon.hpp
+  include/math/seadSphere.h
   include/math/seadVector.h
   include/math/seadVector.hpp
   include/math/seadVectorCalcCommon.h
