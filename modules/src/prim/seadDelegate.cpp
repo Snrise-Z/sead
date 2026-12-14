@@ -51,6 +51,7 @@ namespace ksys::act
 {
 class ActorSystem;
 class BaseProc;
+class BaseProcCreateTask;
 class EventTag;
 class NearestActorByUniqueNameSearch;
 }  // namespace ksys::act
@@ -67,12 +68,15 @@ class System;
 
 namespace ksys::snd
 {
+class PlantSoundPointGrid;
+class ResourceManager;
 class SoundAttenuationMgr;
 }  // namespace ksys::snd
 
 namespace ksys::map
 {
 class ActorPreLoadMgr;
+class PlacementMgr;
 }  // namespace ksys::map
 
 namespace ksys::phys
@@ -94,6 +98,7 @@ class NodeMap;
 
 namespace uking
 {
+class PosTrackerUploadScheduler;
 class SaveSystem;
 class StageSelect;
 class TerrainPatchPool;
@@ -213,6 +218,23 @@ template class Delegate1R<ksys::OverlayArenaSystemS2, void*, bool>;
 template class Delegate1R<uking::ui::PictureLoader, void*, bool>;
 template class Delegate1R<ksys::map::ActorPreLoadMgr, void*, bool>;
 template class Delegate1R<ksys::act::ActorSystem, void*, bool>;
+
+// PlacementMgr's two invokers were compiled to two identical out-of-line copies of the same
+// Delegate1R instantiation; C++ only produces one per type, so a second (code-equivalent)
+// instantiation is forced for the other copy. The argument of a bool-returning delegate does not
+// affect the generated invoke/clone code.
+template class Delegate1R<ksys::map::PlacementMgr, ksys::act::BaseProcCreateTask*, bool>;
+
+// Delegates owned by classes that are not decompiled yet, or whose constructors/call sites are not
+// compiled yet, so their out-of-line copies would otherwise not be emitted. The argument type does
+// not affect the generated invoke/clone code, so a representative pointer is used where the bound
+// function's signature cannot be recovered; the return type is known to be bool from the generated
+// code.
+template class Delegate1R<ksys::snd::PlantSoundPointGrid, void*, bool>;
+template class Delegate1R<ksys::snd::ResourceManager, void*, bool>;
+template class Delegate1R<ksys::tera::Scene, void*, bool>;
+template class Delegate1R<uking::PosTrackerUploadScheduler, void*, bool>;
+template class Delegate1R<uking::ui::ScreenSaveTransferWindow, void*, bool>;
 
 // Delegates built by the title screen, the prey navigation-cost modifier, the nearest-actor
 // searches and the Volante node map, none of which are decompiled yet.
