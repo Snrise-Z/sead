@@ -107,10 +107,12 @@ add_library(sead OBJECT
   include/framework/seadProcessMeterBar.h
   include/framework/seadTask.h
   include/framework/seadTaskBase.h
+  include/framework/seadTaskEvent.h
   include/framework/seadTaskID.h
   include/framework/seadTaskMgr.h
   include/framework/seadTaskParameter.h
   modules/src/framework/seadCalculateTask.cpp
+  modules/src/framework/seadFaderTaskBase.cpp
   modules/src/framework/seadFramework.cpp
   modules/src/framework/seadGameFramework.cpp
   modules/src/framework/seadMethodTree.cpp
