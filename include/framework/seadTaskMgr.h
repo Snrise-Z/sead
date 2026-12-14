@@ -29,15 +29,98 @@ public:
         Framework* parent_framework;
     };
 
-    class TaskCreateContextMgr;
+    class TaskCreateContextMgr : public ListImpl
+    {
+    public:
+        class Context
+        {
+        public:
+            Context() : mTask(nullptr) {}
+
+            // While the context is unused this pointer links it into the free list.
+            union
+            {
+                Context* mNextFree;
+                TaskBase* mTask;
+            };
+            TaskBase::CreateArg mCreateArg;         // 0x08
+            DelegateEvent<TaskBase*> mCreateEvent;  // 0xc0
+            ListNode mListNode;                     // 0xe0
+        };
+
+        TaskCreateContextMgr() : mFreeListHead(nullptr), mBuffer(nullptr), mCapacity(0) {}
+
+        Context* alloc_()
+        {
+            if (size() >= mCapacity)
+                return nullptr;
+
+            Context* ctx = mFreeListHead;
+            if (ctx != nullptr)
+                mFreeListHead = ctx->mNextFree;
+            ctx->mNextFree = nullptr;
+            return ctx;
+        }
+
+        void free_(Context* ctx)
+        {
+            ctx->mNextFree = mFreeListHead;
+            mFreeListHead = ctx;
+        }
+
+        Context* find_(const TaskBase* task)
+        {
+            ListNode* node = ListImpl::front();
+            while (node != nullptr)
+            {
+                Context* ctx = toContext_(node);
+                if (ctx->mTask == task)
+                    return ctx;
+
+                node = node->next();
+                if (node == &mStartEnd)
+                    node = nullptr;
+            }
+            return nullptr;
+        }
+
+        Context* front_()
+        {
+            ListNode* node = ListImpl::front();
+            return node != nullptr ? toContext_(node) : nullptr;
+        }
+
+        void pushBack_(Context* ctx) { ListImpl::pushBack(&ctx->mListNode); }
+
+        void erase_(Context* ctx) { ListImpl::erase(&ctx->mListNode); }
+
+        static Context* toContext_(ListNode* node)
+        {
+            return reinterpret_cast<Context*>(reinterpret_cast<char*>(node) -
+                                              offsetof(Context, mListNode));
+        }
+
+        Context* mFreeListHead;  // 0x18
+        Context* mBuffer;        // 0x20
+        s32 mCapacity;           // 0x28
+    };
 
 public:
     static TaskMgr* initialize(const InitializeArg& arg);
 
     TaskMgr(const InitializeArg& arg);
 
+    void doInit_();
+    void prepare_(Thread* thread, MessageQueue::Element msg);
+    void createHeap_(HeapArray* heap_array, const TaskBase::CreateArg& arg);
+    TaskBase* doCreateTask_(const TaskBase::CreateArg& arg, HeapArray* heap_array);
+    bool doRequestCreateTask_(const TaskBase::CreateArg& arg,
+                              DelegateEvent<TaskBase*>::Slot* create_callback);
     void appendToList_(TaskBase::List& ls, TaskBase* task);
     bool changeTaskState_(TaskBase* task, TaskBase::State state);
+    bool destroyable_(TaskBase* task);
+    void calcCreation_();
+    void calcDestruction_();
     void destroyTaskSync(TaskBase* task);
     void doDestroyTask_(TaskBase* task);
     void destroyAllAndCreateRoot();
