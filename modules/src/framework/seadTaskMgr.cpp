@@ -555,6 +555,82 @@ void TaskMgr::doDestroyTask_(TaskBase* task)
     }
 }
 
+void TaskMgr::destroyAllAndCreateRoot()
+{
+    ScopedLock<CriticalSection> lock(&mCriticalSection);
+
+    TaskBase* rootTask = mRootTask;
+    if (rootTask != nullptr)
+    {
+        if (mParentFramework->mMethodTreeMgr->mCS.tryLock())
+        {
+            doDestroyTask_(rootTask);
+            mParentFramework->mMethodTreeMgr->mCS.unlock();
+        }
+    }
+
+    // Unlink every task node from the lists. The next node is read before the current one is
+    // erased, because erasing clears the links of the current node.
+    for (TaskBase::ListNode* node = mPrepareList.robustBegin().operator->();
+         node != mPrepareList.robustEnd().operator->();)
+    {
+        TaskBase::ListNode* next = static_cast<TaskBase::ListNode*>(node->next());
+        mPrepareList.erase(node);
+        node = next;
+    }
+    for (TaskBase::ListNode* node = mActiveList.robustBegin().operator->();
+         node != mActiveList.robustEnd().operator->();)
+    {
+        TaskBase::ListNode* next = static_cast<TaskBase::ListNode*>(node->next());
+        mActiveList.erase(node);
+        node = next;
+    }
+    for (TaskBase::ListNode* node = mDyingList.robustBegin().operator->();
+         node != mDyingList.robustEnd().operator->();)
+    {
+        TaskBase::ListNode* next = static_cast<TaskBase::ListNode*>(node->next());
+        mDyingList.erase(node);
+        node = next;
+    }
+    for (TaskBase::ListNode* node = mDestroyableList.robustBegin().operator->();
+         node != mDestroyableList.robustEnd().operator->();)
+    {
+        TaskBase::ListNode* next = static_cast<TaskBase::ListNode*>(node->next());
+        mDestroyableList.erase(node);
+        node = next;
+    }
+
+    for (s32 i = 0; i < HeapMgr::getRootHeapNum(); i++)
+    {
+        Heap* heap = mHeapArray.mHeaps[i];
+        if (heap != nullptr)
+            heap->freeAll();
+    }
+
+    doInit_();
+
+    mRootTask = nullptr;
+    mRootTaskCreateArg.tag = TaskBase::cApp;
+    mRootTaskCreateArg.created_task = &mRootTask;
+    mRootTaskCreateArg.fader = nullptr;
+
+    ScopedLock<CriticalSection> lock2(&mCriticalSection);
+    if (mRootTaskCreateArg.fader != nullptr)
+        mRootTaskCreateArg.fader->startAsCreate_(mRootTaskCreateArg);
+    else
+        doRequestCreateTask_(mRootTaskCreateArg, nullptr);
+}
+
+void TaskMgr::beforeCalc()
+{
+    calcCreation_();
+}
+
+void TaskMgr::afterCalc()
+{
+    calcDestruction_();
+}
+
 void TaskMgr::finalize()
 {
     if (mPrepareThread != nullptr)
