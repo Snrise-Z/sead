@@ -47,7 +47,9 @@ class TaskRemoveCallbackContext;
 namespace ksys::act
 {
 class ActorSystem;
+class BaseProc;
 class EventTag;
+class NearestActorByUniqueNameSearch;
 }  // namespace ksys::act
 
 namespace ksys::map
@@ -65,10 +67,23 @@ namespace ksys::tera
 class Scene;
 }  // namespace ksys::tera
 
+namespace ksys::vlt
+{
+class LayerHandle;
+template <typename T>
+class NodeMap;
+}  // namespace ksys::vlt
+
 namespace uking
 {
 class SaveSystem;
+class Title;
 }  // namespace uking
+
+namespace uking::act
+{
+class PreyNavCostModifier;
+}  // namespace uking::act
 
 namespace uking::ai
 {
@@ -166,6 +181,14 @@ template class Delegate1R<ksys::OverlayArenaSystemS2, void*, bool>;
 template class Delegate1R<uking::ui::PictureLoader, void*, bool>;
 template class Delegate1R<ksys::map::ActorPreLoadMgr, void*, bool>;
 template class Delegate1R<ksys::act::ActorSystem, void*, bool>;
+
+// Delegates built by the title screen, the prey navigation-cost modifier, the nearest-actor
+// searches and the Volante node map, none of which are decompiled yet.
+template class Delegate1<uking::Title, s32>;
+template class Delegate1<uking::act::PreyNavCostModifier, ksys::gdt::Manager::ReinitEvent*>;
+template class Delegate1<ksys::act::NearestActorByUniqueNameSearch, ksys::act::BaseProc*>;
+template class Delegate1<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>,
+                         sead::TreeMapNode<sead::SafeStringBase<char>>*>;
 
 // The exception handler dispatches exception information through a delegate event; the handler
 // itself is not decompiled yet either.
