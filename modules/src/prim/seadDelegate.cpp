@@ -60,6 +60,11 @@ namespace ksys::phys
 class RigidBody;
 }  // namespace ksys::phys
 
+namespace ksys::tera
+{
+class Scene;
+}  // namespace ksys::tera
+
 namespace uking
 {
 class SaveSystem;
@@ -76,9 +81,15 @@ class AirWallMaterialSpecify;
 class CastleBarrierCollisionSpecify;
 }  // namespace uking::behavior
 
+namespace uking::frm
+{
+class LayerFactory;
+}  // namespace uking::frm
+
 namespace uking::ui
 {
 class MainStaminaGaugePart;
+class PauseQuest_00;
 class PictureLoader;
 class StaminaGaugePart;
 }  // namespace uking::ui
@@ -101,6 +112,21 @@ template class Delegate2<GameConfig, SafeStringBase<char>&, GameConfig::ParamVal
 // RigidBody pointers. disableContacts is not decompiled yet, so the delegate it would instantiate
 // is forced here instead.
 template class Delegate2RFunc<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bool>;
+
+// Delegates owned by the layer factory, the pause menu and the terrain scene, none of which are
+// decompiled yet. Only the return type affects the generated code, so the argument types that
+// cannot be recovered from the delegate's interface are representative.
+template class Delegate2R<uking::frm::LayerFactory, void*, void*, void*>;
+template class Delegate2R<uking::ui::PauseQuest_00, void*, void*, void*>;
+template class Delegate2R<ksys::tera::Scene, Thread*, s64, Vector3f>;
+template class Delegate2R<ksys::tera::Scene, void*, void*, Vector3f>;
+template class Delegate2R<ksys::tera::Scene, SafeStringBase<char>&, GameConfig::ParamValueType&,
+                          Vector3f>;
+template class Delegate2R<ksys::tera::Scene, s32, s32, Vector3f>;
+
+// The function delegate whose user is not decompiled yet; instantiating it forces its out-of-line
+// clone into the library.
+template class Delegate2RFunc<float, float, u16>;
 
 // The classes that own the following delegates (SaveSystem, the stamina gauge parts) are still
 // being decompiled, so the instantiations they would normally produce are forced here instead.
