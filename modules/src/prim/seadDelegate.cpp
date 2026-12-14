@@ -13,6 +13,7 @@
 #include <gsys/gsysModelProceduralShape.h>
 #include <gsys/gsysModelSceneEnv.h>
 #include <gsys/gsysModelSceneGI.h>
+#include <gsys/gsysShaderContext.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
@@ -43,6 +44,7 @@ class RenderInfo;
 
 namespace gsys
 {
+class ModelDrawObj;
 class ModelSceneShadow;
 class ModelUnitCallbackArg;
 class SystemTask;
@@ -57,6 +59,7 @@ class TaskRemoveCallbackContext;
 
 namespace ksys::act
 {
+class ActorLinkConstDataAccess;
 class ActorSystem;
 class BaseProc;
 class BaseProcCreateTask;
@@ -93,6 +96,12 @@ namespace ksys::phys
 class RigidBody;
 }  // namespace ksys::phys
 
+namespace ksys::snd
+{
+class BattleBgmGroup;
+class Bgm;
+}  // namespace ksys::snd
+
 namespace ksys::tera
 {
 class Scene;
@@ -115,6 +124,11 @@ class TerrainPatchPool;
 class Title;
 }  // namespace uking
 
+namespace uking::action
+{
+class AreaActorObserveByGroup;
+}  // namespace uking::action
+
 namespace uking::act
 {
 class PreyNavCostModifier;
@@ -122,6 +136,7 @@ class PreyNavCostModifier;
 
 namespace uking::ai
 {
+class ClusterRenderCheckTag;
 class HiddenKorokRoot;
 }  // namespace uking::ai
 
@@ -211,6 +226,12 @@ template class Delegate1<StrTreeMap<64, GameConfig::ParamValueType>::ForEachCons
 template class Delegate1<uking::SaveSystem, ksys::gdt::Manager::ResetEvent*>;
 template class Delegate1<uking::SaveSystem, const ksys::world::TimeMgr::NewDayEvent&>;
 
+// Callback delegates owned by the graphics/framework classes that are not decompiled yet. Only the
+// argument type matters for the out-of-line interface copies that the original emits.
+template class Delegate1<gsys::ModelDrawObj, const gsys::ModelUnitCallbackArg&>;
+template class Delegate1<gsys::ShaderContext, const gsys::ShaderContext::CallbackArg&>;
+template class Delegate1<ksys::snd::BattleBgmGroup, ksys::snd::Bgm*>;
+
 // Instances of these delegates are members of game classes that are not decompiled yet, so their
 // out-of-line copies would not be emitted otherwise.
 template class Delegate<Task>;
@@ -245,6 +266,13 @@ template class Delegate1R<ksys::snd::ResourceManager, void*, bool>;
 template class Delegate1R<ksys::tera::Scene, void*, bool>;
 template class Delegate1R<uking::PosTrackerUploadScheduler, void*, bool>;
 template class Delegate1R<uking::ui::ScreenSaveTransferWindow, void*, bool>;
+
+// Predicate delegates that the area observation action and the cluster render check build locally;
+// instantiate them so their out-of-line interface copies are emitted.
+template class Delegate1R<uking::action::AreaActorObserveByGroup,
+                          ksys::act::ActorLinkConstDataAccess*, bool>;
+template class Delegate1R<uking::ai::ClusterRenderCheckTag, const gsys::ModelUnitCallbackArg&,
+                          bool>;
 
 // Delegates built by the title screen, the prey navigation-cost modifier, the nearest-actor
 // searches and the Volante node map, none of which are decompiled yet.
