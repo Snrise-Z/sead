@@ -230,6 +230,7 @@ add_library(sead OBJECT
   include/ptcl/seadEmitterSet.h
   include/ptcl/seadPtclHeap.h
   include/ptcl/seadPtclSystem.h
+  include/ptcl/seadPtclSystemStatistics.h
   modules/src/ptcl/seadPtclSystem.cpp
 
   include/random/seadGlobalRandom.h
