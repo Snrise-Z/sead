@@ -38,6 +38,8 @@ public:
     virtual bool isShutdownDone() const = 0;
 
 protected:
+    friend class AudioMgr;
+
     // List node used by AudioSettingParameter and AudioMgr (list offset 0x8).
     ListNode mListNode;
 };

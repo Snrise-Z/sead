@@ -21,6 +21,16 @@ class AudioMgr : public hostio::Node
     SEAD_SINGLETON_DISPOSER(AudioMgr)
 
 public:
+    AudioMgr()
+        : mAudioSystem(nullptr), mAudioResetter(nullptr), mAudioPlayer(nullptr),
+          mResourceLoader(nullptr), mHeap(nullptr), mIsPrepared(false), mIsSystemInitialized(false),
+          mIsResetterInitialized(false), mIsPlayerInitialized(false)
+    {
+        mSubsetList.initOffset(offsetof(AudioSubsetBase, mListNode));
+    }
+
+    virtual ~AudioMgr();
+
     // Kicks off every registered audio subset (AudioMgr::prepare, vtable slot 5).
     void prepare(AudioSettingParameter* param, Heap* heap);
     void calc();
