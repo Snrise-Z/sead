@@ -47,7 +47,6 @@ public:
         mCriticalSection = cs;
         mPauseEventDelegate = nullptr;
         mUserID = nullptr;
-        setPauseFlag(cPause_Both);
     }
 
     ~MethodTreeNode() override { detachAll(); }

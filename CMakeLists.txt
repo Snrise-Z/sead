@@ -117,6 +117,7 @@ add_library(sead OBJECT
   include/framework/seadNullFaderTask.h
   include/framework/seadProcessMeter.h
   include/framework/seadProcessMeterBar.h
+  include/framework/seadSingleScreenMethodTreeMgr.h
   include/framework/seadTask.h
   include/framework/seadTaskBase.h
   include/framework/seadTaskEvent.h
@@ -130,6 +131,7 @@ add_library(sead OBJECT
   modules/src/framework/seadMethodTree.cpp
   modules/src/framework/seadProcessMeter.cpp
   modules/src/framework/seadProcessMeterBar.cpp
+  modules/src/framework/seadSingleScreenMethodTreeMgr.cpp
   modules/src/framework/seadTask.cpp
   modules/src/framework/seadTaskBase.cpp
   modules/src/framework/seadTaskMgr.cpp
