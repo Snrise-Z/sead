@@ -54,6 +54,7 @@ add_library(sead OBJECT
   modules/src/container/seadListImpl.cpp
   modules/src/container/seadPtrArray.cpp
   modules/src/container/seadSafeArray.cpp
+  modules/src/container/seadStrTreeMap.cpp
   modules/src/container/seadTreeMap.cpp
   modules/src/container/seadTreeNode.cpp
 
