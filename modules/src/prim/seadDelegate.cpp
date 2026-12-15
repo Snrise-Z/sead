@@ -5,6 +5,7 @@
 #include <devenv/seadExceptionHandler.h>
 #include <devenv/seadGameConfig.h>
 #include <devenv/seadPrintConfig.h>
+#include <driver/aglNVNMgr.h>
 #include <framework/nx/seadGameFrameworkNx.h>
 #include <framework/seadInfLoopChecker.h>
 #include <framework/seadTaskBase.h>
@@ -12,6 +13,7 @@
 #include <gfx/nin/seadGraphicsNvn.h>
 #include <gsys/gsysModelNW.h>
 #include <gsys/gsysModelProceduralShape.h>
+#include <gsys/gsysModelScene.h>
 #include <gsys/gsysModelSceneEnv.h>
 #include <gsys/gsysModelSceneGI.h>
 #include <gsys/gsysModelScenePfx.h>
@@ -23,8 +25,10 @@
 #include "Game/Actor/AI/behaviorSetReceivedImpulseRate.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Graphics/aglDepthShadow.h"
+#include "KingSystem/Graphics/aglLightPrePass.h"
 #include "KingSystem/Graphics/aglPlanarReflection.h"
 #include "KingSystem/Graphics/aglSSSSS.h"
+#include "KingSystem/Graphics/gsysLayer3D.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/World/worldTimeMgr.h"
@@ -254,6 +258,15 @@ template class Delegate1<const gsys::ModelSceneShadow, const agl::sdw::DepthShad
 template class Delegate1<const gsys::SystemTask, const agl::lyr::RenderInfo&>;
 template class Delegate1<FaderTaskBase, TaskBase*>;
 template class Delegate1<GraphicsNvn, const GraphicsNvn::NvnDebugCallbackParam&>;
+
+// Rendering callbacks of the graphics driver and the model scenes. The owning classes are not
+// decompiled far enough to instantiate the delegates themselves, so their out-of-line copies are
+// forced here instead.
+template class Delegate1<agl::driver::NVNMgr, const GraphicsNvn::NvnDebugCallbackParam&>;
+template class Delegate1<const gsys::Layer3D, const agl::lyr::RenderInfo&>;
+template class Delegate1<const gsys::ModelScene, const agl::lght::PlanarReflection::CallbackArg&>;
+template class Delegate1<const gsys::ModelSceneGI, const agl::lght::LightPrePass::CallbackArg&>;
+template class Delegate1<const gsys::ModelSceneGI, const agl::lght::SSSSS::CallbackArg&>;
 template class Delegate1<StrTreeMap<128, al::ActorResource*>, TreeMapNode<SafeString>*>;
 template class Delegate1<StrTreeMap<64, GameConfig::ParamValueType>::ForEachConstContext<Delegate2<
                              GameConfig, SafeStringBase<char>&, GameConfig::ParamValueType&>>,
@@ -349,6 +362,10 @@ template class Delegate1R<gsys::ShaderContext, const gsys::ModelUnitCallbackArg&
 // Delegates built by the title screen, the prey navigation-cost modifier, the nearest-actor
 // searches and the Volante node map, none of which are decompiled yet.
 template class Delegate1<uking::Title, s32>;
+// The album screen builds a callback delegate whose owning class is not decompiled yet; the
+// argument of a void-returning delegate does not affect the generated code, so a representative
+// screen owner and pointer argument are used for the second out-of-line copy of the delegate.
+template class Delegate1<uking::ui::ScreenSaveTransferWindow, void*>;
 template class Delegate1<uking::act::PreyNavCostModifier, ksys::gdt::Manager::ReinitEvent*>;
 template class Delegate1<ksys::act::NearestActorByUniqueNameSearch, ksys::act::BaseProc*>;
 template class Delegate1<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>,

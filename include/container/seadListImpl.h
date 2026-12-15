@@ -15,10 +15,16 @@ public:
     ListNode* prev() const { return mPrev; }
     bool isLinked() const { return mNext || mPrev; }
 
+    /// Clears the node so that it can be inserted into a list again.
+    void init_()
+    {
+        mNext = nullptr;
+        mPrev = nullptr;
+    }
+
 private:
     friend class ListImpl;
 
-    void init_() { *this = {}; }
     void insertBack_(ListNode* node);
     void insertFront_(ListNode* node);
     void erase_();
