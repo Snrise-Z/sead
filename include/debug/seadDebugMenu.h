@@ -32,6 +32,15 @@ public:
     void setEnable(bool enable);
     void setViewport(const Viewport* viewport);
 
+    /// Page that is currently displayed, or null if no page is shown.
+    DebugMenuPageBase* getCurrentPage() const { return mCurrentPage; }
+
+    /// Stack of pages that have been navigated into, most recently entered page last.
+    const OffsetList<DebugMenuPageBase>& getPageStack() const { return mPageStack; }
+
+    /// Index of the entry selected on the current page.
+    s32 getCurrentItemIndex() const { return mCurrentItemIndex; }
+
 private:
     static const u8 cPadConfig[6];
     static DebugMenuSkinDefault sDefaultSkin;
