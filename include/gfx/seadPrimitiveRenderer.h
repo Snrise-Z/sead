@@ -57,7 +57,6 @@ public:
         void setCornerAndSize(const Vector3f& corner, const Vector3f& size);
         void setBoundBox(const BoundBox3f& box);
 
-    private:
         Vector3f mCenter;
         Vector3f mSize;
         Color4f mColor0;
