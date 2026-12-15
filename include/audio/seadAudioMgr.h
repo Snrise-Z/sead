@@ -36,6 +36,10 @@ public:
     void calc();
     void exit();
 
+    // Audio system object that AudioMgr owns or that was passed in through the setting
+    // parameter; null until AudioMgr::prepare has run.
+    AudioSystem* getAudioSystem() const { return mAudioSystem; }
+
 private:
     friend class AudioResetter;
 
