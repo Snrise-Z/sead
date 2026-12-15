@@ -4,19 +4,20 @@
 #include <container/seadObjList.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/seadXmlElement.h"
+
 namespace sead
 {
 class Heap;
 class ReadStream;
 class WriteStream;
-class XmlElement;
 
 class XmlDocument
 {
 public:
     XmlDocument()
-        : mRootElement(nullptr), _10(nullptr), _18(nullptr), _20(nullptr), mVersion(0),
-          mEntityList(), mHeap(nullptr)
+        : mRootElement(nullptr), mNameBuffer(nullptr), mElementStack(nullptr),
+          mContentBuffer(nullptr), mVersion(0), mEntityList(), mHeap(nullptr)
     {
     }
 
@@ -24,7 +25,7 @@ public:
 
     static XmlDocument* create(ReadStream* stream, Heap* heap, bool flag, u32 version);
 
-    void save(WriteStream* stream, Heap* heap, bool flag, XmlElement* element) const;
+    bool save(WriteStream* stream, Heap* heap, bool flag, XmlElement* element) const;
 
     XmlElement* findElement(const SafeString& path) const;
 
@@ -41,10 +42,23 @@ private:
     bool addEntity(const SafeString& name, const SafeString& value);
     void expandEntityList(s32 size, Heap* heap);
 
+    void parseXml_(ReadStream* stream, Heap* heap, bool flag);
+    s32 parseXmlDeclare_(ReadStream* stream, Heap* heap);
+    XmlElement* parseXmlInstance_(ReadStream* stream, Heap* heap);
+
+    static void writeXmlInstanceAsText_(WriteStream* stream, XmlElement* element, s32 depth,
+                                        u32 version, Heap* heap);
+    static void writeXmlContent_(WriteStream* stream, const XmlElement* element,
+                                 XmlElement::ElementType type, u32 version, Heap* heap);
+    static void writeXmlInstanceAsBinary_(WriteStream* stream, const XmlElement* element);
+    static void parseXmlInstanceAsBinary_(XmlElement* element, ReadStream* stream, Heap* heap,
+                                          BufferedSafeString* name, BufferedSafeString* value);
+    static void writeXmlAttributes_(WriteStream* stream, const XmlElement* element);
+
     XmlElement* mRootElement;     // 0x08
-    u8* _10;                      // 0x10
-    u8* _18;                      // 0x18
-    u8* _20;                      // 0x20
+    u8* mNameBuffer;              // 0x10
+    u8* mElementStack;            // 0x18
+    u8* mContentBuffer;           // 0x20
     u32 mVersion;                 // 0x28
     ObjList<Entity> mEntityList;  // 0x30
     Heap* mHeap;                  // 0x60
