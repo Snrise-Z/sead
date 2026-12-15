@@ -17,6 +17,7 @@ public:
 
     void initialize() override;
     void finalize() override;
+    bool setOutputMode(AudioGlobal::OutputMode) override;
 
 private:
     u8 _8[0x180];

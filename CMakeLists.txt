@@ -11,6 +11,7 @@ set_property(
 )
 
 add_library(sead OBJECT
+  include/audio/seadAudioGlobal.h
   include/audio/seadAudioMgr.h
   include/audio/seadAudioPlayer.h
   include/audio/seadAudioPlayerCafe.h
@@ -268,9 +269,11 @@ add_library(sead OBJECT
   modules/src/prim/seadXmlDocument.cpp
 
   include/ptcl/seadEmitterSet.h
+  include/ptcl/seadIPtclModelEnumerator.h
   include/ptcl/seadPtclHeap.h
   include/ptcl/seadPtclSystem.h
   include/ptcl/seadPtclWorldScale.h
+  modules/src/ptcl/seadIPtclModelEnumerator.cpp
   modules/src/ptcl/seadPtclHeap.cpp
   modules/src/ptcl/seadPtclSystem.cpp
   modules/src/ptcl/seadPtclWorldScale.cpp

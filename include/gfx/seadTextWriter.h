@@ -34,6 +34,7 @@ public:
     void setLineSpaceFromLineHeight(float lineHeight);
     void setFormatBuffer(char16_t*, int);
     void setDrawContext(DrawContext* context);
+    const Viewport* getViewport() const { return mViewport; }
     void beginDraw();
     void endDraw();
     void printf(const char16_t* format, ...);

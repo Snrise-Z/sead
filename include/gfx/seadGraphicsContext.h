@@ -24,6 +24,15 @@ public:
     void applyBlendAndFastZ(DrawContext* drawContext) const;
     void applyCullingAndPolygonModeAndPolygonOffset(DrawContext* drawContext) const;
 
+    void setDepthTestEnable(bool enable) { mDepthTestEnable = enable; }
+    void setBlendEnable(u32 target, bool enable)
+    {
+        if (enable)
+            mBlendEnableMask |= 1u << target;
+        else
+            mBlendEnableMask &= ~(1u << target);
+    }
+
 private:
     struct BlendTarget
     {

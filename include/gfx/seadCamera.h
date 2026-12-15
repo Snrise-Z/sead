@@ -79,6 +79,8 @@ public:
 
     void doUpdateMatrix(Matrix34f* dst) const override;
 
+    void setMatrix(const Matrix34f& matrix) { mDirectMatrix = matrix; }
+
 private:
     Matrix34f mDirectMatrix = Matrix34f::ident;
 };
