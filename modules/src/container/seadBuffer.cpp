@@ -3,6 +3,7 @@
 #include <postfx/aglBloomParameter.h>
 
 #include "KingSystem/Graphics/aglFxDecalDrawer.h"
+#include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
 #include "KingSystem/Graphics/aglFxOcclusionRenderer.h"
 #include "KingSystem/Graphics/aglFxRadialBlur.h"
 #include "KingSystem/Graphics/aglLightPrePass.h"
@@ -14,6 +15,8 @@ namespace sead
 // live in game code that has not been decompiled yet.
 template void Buffer<agl::pfx::BloomParameter>::freeBuffer();
 template bool Buffer<agl::fx::DecalDrawer::Context>::tryAllocBuffer(s32, Heap*, s32);
+template bool Buffer<agl::fx::OccludedEffectMgr::Resource::ResTexInfo>::tryAllocBuffer(s32, Heap*,
+                                                                                       s32);
 // NON_MATCHING: the original builds the identity matrix from column constants, this build loads
 // the four columns from the sead::Vector4f unit-vector constants.
 template bool Buffer<agl::fx::OcclusionRenderer::Context>::tryAllocBuffer(s32, Heap*, s32);
