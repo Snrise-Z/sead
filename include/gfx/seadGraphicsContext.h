@@ -15,6 +15,9 @@ class GraphicsContext
 public:
     GraphicsContext();
 
+    void setDepthWriteEnable(bool enable) { mDepthWriteEnable = enable; }
+    void setColorMask(u32 mask) { mColorMask = mask; }
+
     void apply(DrawContext* drawContext) const;
     void applyDepthAndStencilTest(DrawContext* drawContext) const;
     void applyColorMask(DrawContext* drawContext) const;
