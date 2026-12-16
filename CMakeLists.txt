@@ -32,6 +32,7 @@ add_library(sead OBJECT
   modules/src/audio/seadAudioSettingParameter.cpp
   modules/src/audio/seadAudioSoundArchiveBaseCafe.cpp
   modules/src/audio/seadAudioSoundHeapCafe.cpp
+  modules/src/audio/seadAudioSystemCafe.cpp
   modules/src/audio/seadAudioTaskThreadCafe.cpp
 
   include/basis/seadNew.h
