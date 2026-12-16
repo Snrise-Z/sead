@@ -42,6 +42,8 @@ public:
     s32 getCurrentItemIndex() const { return mCurrentItemIndex; }
 
 private:
+    friend class DebugMenuPageBase;
+
     static const u8 cPadConfig[6];
     static DebugMenuSkinDefault sDefaultSkin;
 

@@ -92,10 +92,12 @@ add_library(sead OBJECT
   modules/src/controller/seadPatternRumbleAddon.cpp
 
   include/debug/seadDebugMenu.h
+  include/debug/seadDebugMenuPageBase.h
   include/debug/seadDebugMenuSkinBase.h
   include/debug/seadDebugMenuSkinDefault.h
   include/debug/seadSeadMenuMgr.h
   modules/src/debug/seadDebugMenu.cpp
+  modules/src/debug/seadDebugMenuPageBase.cpp
   modules/src/debug/seadDebugMenuSkinDefault.cpp
   modules/src/debug/seadSeadMenuMgr.cpp
 
