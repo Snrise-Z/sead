@@ -2,6 +2,7 @@
 
 #include <nn/hid.h>
 
+#include "container/seadRingBuffer.h"
 #include "container/seadSafeArray.h"
 #include "controller/seadControlDevice.h"
 #include "controller/seadController.h"
@@ -26,8 +27,22 @@ public:
         void requestVibration(const nn::hid::VibrationDeviceHandle& handle,
                               const nn::hid::VibrationValue& value);
 
+        /// A vibration request that is waiting to be sent to a device.
+        struct VibrationParam
+        {
+            // 0x00
+            nn::hid::VibrationDeviceHandle mHandle;
+            // 0x04
+            nn::hid::VibrationValue mValue;
+        };
+        static_assert(sizeof(VibrationParam) == 0x14);
+
     private:
-        u8 _fc[0x158];
+        static constexpr s32 cQueueCapacity = 16;
+
+        // 0x100
+        FixedRingBuffer<VibrationParam, cQueueCapacity> mQueue;
+        // 0x258
         CriticalSection mCS;
     };
 
