@@ -67,6 +67,8 @@ private:
     DrawContext* mDrawContext;      // 0x70
 
     static FontBase* sDefaultFont;
+
+    friend class DebugMenuSkinDefault;
 };
 static_assert(sizeof(TextWriter) == 0x78);
 

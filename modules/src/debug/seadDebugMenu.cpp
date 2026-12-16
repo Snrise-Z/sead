@@ -1,11 +1,11 @@
 #include <debug/seadDebugMenu.h>
+#include <debug/seadDebugMenuSkinDefault.h>
 
 #include <controller/seadControllerMgr.h>
 #include <devenv/seadFontMgr.h>
 #include <gfx/seadTextWriter.h>
 
 #include "KingSystem/Utils/seadDebugMenuPageBase.h"
-#include "KingSystem/Utils/seadDebugMenuSkinDefault.h"
 
 namespace sead
 {
