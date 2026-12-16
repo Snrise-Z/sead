@@ -10,6 +10,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include "nvn/nvn.h"
 
 namespace sead
 {
@@ -56,7 +57,62 @@ public:
                             const Color4f& color1) override;
 
 private:
-    u8 _28[0x7b0 - 0x28];
+    void createBuffer_(NVNbuffer* buffer, ptrdiff_t offset, size_t size);
+
+    NVNprogram mProgram;                   // 0x28
+    NVNbuffer mShaderBuffer;               // 0xe8
+    NVNmemoryPool mShaderPool;             // 0x118
+    NVNvertexAttribState mAttribState[3];  // 0x218
+    u8 _224[4];                            // 0x224
+    NVNvertexStreamState mStreamState;     // 0x228
+    NVNmemoryPool mPool;                   // 0x230
+
+    // Quad, Box
+    NVNbuffer mQuadVertexBuffer;  // 0x330
+    NVNbuffer mQuadIndexBuffer;   // 0x360
+    NVNbuffer mBoxIndexBuffer;    // 0x390
+
+    // Line
+    NVNbuffer mLineVertexBuffer;  // 0x3c0
+    NVNbuffer mLineIndexBuffer;   // 0x3f0
+
+    // Cube
+    NVNbuffer mCubeVertexBuffer;  // 0x420
+    NVNbuffer mCubeIndexBuffer;   // 0x450
+
+    // WireCube
+    NVNbuffer mWireCubeVertexBuffer;  // 0x480
+    NVNbuffer mWireCubeIndexBuffer;   // 0x4b0
+
+    // SphereS
+    NVNbuffer mSphereSVertexBuffer;  // 0x4e0
+    NVNbuffer mSphereSIndexBuffer;   // 0x510
+
+    // SphereL
+    NVNbuffer mSphereLVertexBuffer;  // 0x540
+    NVNbuffer mSphereLIndexBuffer;   // 0x570
+
+    // DiskS
+    NVNbuffer mDiskSVertexBuffer;  // 0x5a0
+    NVNbuffer mDiskSIndexBuffer;   // 0x5d0
+
+    // DiskL
+    NVNbuffer mDiskLVertexBuffer;  // 0x600
+    NVNbuffer mDiskLIndexBuffer;   // 0x630
+
+    // CircleS, CircleL
+    NVNbuffer mCircleSIndexBuffer;  // 0x660
+    NVNbuffer mCircleLIndexBuffer;  // 0x690
+
+    // CylinderS
+    NVNbuffer mCylinderSVertexBuffer;  // 0x6c0
+    NVNbuffer mCylinderSIndexBuffer;   // 0x6f0
+
+    // CylinderL
+    NVNbuffer mCylinderLVertexBuffer;  // 0x720
+    NVNbuffer mCylinderLIndexBuffer;   // 0x750
+
+    NVNbuffer mUniformBuffer;    // 0x780
     void* mUniformBlockBuffer;   // 0x7b0
     u32 mUniformBlockIndex;      // 0x7b8
     u32 mPrevUniformBlockIndex;  // 0x7bc

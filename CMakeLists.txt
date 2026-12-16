@@ -157,6 +157,7 @@ add_library(sead OBJECT
   include/gfx/seadFrameBuffer.h
   include/gfx/seadGraphicsContext.h
   include/gfx/seadPrimitiveDrawMgrBase.h
+  include/gfx/seadPrimitiveDrawUtil.h
   include/gfx/seadPrimitiveRenderer.h
   include/gfx/seadPrimitiveRendererUtil.h
   include/gfx/seadProjection.h
