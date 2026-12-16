@@ -195,9 +195,11 @@ void PerfJobQueue::detachProcessMeter()
     ProcessMeter::instance()->detachProcessMeterBar(&mProcessMeterBar);
 }
 
+// NON_MATCHING: the compiler schedules the stores to the inherited JobQueue fields differently
+// and uses writeback addressing for a few of them; every field is initialised to the same value.
 FixedSizeJQ::FixedSizeJQ()
 {
-    _230 = true;
+    mWaitForMainCore = false;
     mStatus = Status::_0;
     mNumJobs = 0;
     mNumProcessedJobs = 0;
@@ -205,38 +207,52 @@ FixedSizeJQ::FixedSizeJQ()
 
 void FixedSizeJQ::begin() {}
 
-// TODO: Splatoon 2 and BotW sead have a different implementation which checks _230 and the current
-// core number...
+// NON_MATCHING: the compiler allocates registers differently and places the block that handles an
+// empty queue elsewhere; the computed values and the control flow are identical.
 bool FixedSizeJQ::run(u32 size, u32* finished_jobs, Worker* worker)
 {
     *finished_jobs = 0;
+
+    const CoreId current_core = CoreInfo::getCurrentCoreId();
 
 #ifdef SEAD_DEBUG
     mPerf.measureBeginDeque();
 #endif
     u32 num_finished = 0;
-    // NON_MATCHING: Clang refuses to materialize these variables here...
     bool ret = true;
     s32 begin = 0;
     s32 end = -1;
     if (size > 0 && mNumJobs > 0)
     {
-        if (worker)
-            worker->setState(Worker::State::cRunning_WaitLock);
+        bool retry;
+        do
+        {
+            if (worker)
+                worker->setState(Worker::State::cRunning_WaitLock);
 
-        mLock.lock();
+            mLock.lock();
 
-        if (worker)
-            worker->setState(Worker::State::cRunning_GetLock);
+            if (worker)
+                worker->setState(Worker::State::cRunning_GetLock);
 
-        begin = mNumProcessedJobs;
-        const auto num_jobs = mNumJobs;
-        num_finished = std::min(num_jobs - begin, size);
+            begin = mNumProcessedJobs;
+            if (mWaitForMainCore && current_core != CoreId::cMain && begin < 1)
+            {
+                retry = true;
+            }
+            else
+            {
+                const auto num_jobs = mNumJobs;
+                const u32 num = std::min(num_jobs - begin, size);
+                num_finished += num;
+                mNumProcessedJobs = num + begin;
+                end = num + begin - 1;
+                ret = num + begin >= num_jobs;
+                retry = false;
+            }
 
-        mNumProcessedJobs = num_finished + begin;
-        mLock.unlock();
-        end = num_finished + begin - 1;
-        ret = num_finished + begin >= num_jobs;
+            mLock.unlock();
+        } while (retry);
     }
 #ifdef SEAD_DEBUG
     mPerf.measureEndDeque();

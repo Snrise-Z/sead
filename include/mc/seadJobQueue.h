@@ -140,6 +140,9 @@ public:
     void initialize(u32 size, Heap* heap);
     void finalize();
 
+    /// Makes workers on the other cores wait until the main core has dequeued the first job.
+    void setWaitForMainCore(bool wait) { mWaitForMainCore = wait; }
+
     bool enque(Job* job);
     bool enqueSafe(Job* job);
     Job* deque();
@@ -153,6 +156,6 @@ protected:
     Buffer<Job*> mJobs;
     u32 mNumJobs;
     u32 mNumProcessedJobs;
-    bool _230;
+    bool mWaitForMainCore;  // 0x98
 };
 }  // namespace sead

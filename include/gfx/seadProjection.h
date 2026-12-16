@@ -149,6 +149,17 @@ public:
     void setByViewport(const Viewport& viewport);
     void setTBLR(f32 top, f32 bottom, f32 left, f32 right);
 
+    void setNear(f32 near)
+    {
+        mNear = near;
+        setDirty();
+    }
+    void setFar(f32 far)
+    {
+        mFar = far;
+        setDirty();
+    }
+
 private:
     f32 mNear;
     f32 mFar;
