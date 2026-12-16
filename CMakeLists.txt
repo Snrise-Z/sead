@@ -443,6 +443,9 @@ target_include_directories(sead PUBLIC include/)
 # The Cafe audio classes sit on top of the nn::atk sound library, whose headers live in the
 # in-tree aal library.
 target_include_directories(sead PUBLIC ${CMAKE_SOURCE_DIR}/lib/aal/include)
+# The Cafe audio system also uses nn::atk classes (the sound system and its effect commands) that
+# the nnware library declares.
+target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/nnware/lib/atk/include)
 target_include_directories(sead PRIVATE ../../src)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/aal/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/agl/include)

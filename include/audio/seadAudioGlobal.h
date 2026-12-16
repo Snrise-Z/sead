@@ -17,11 +17,16 @@ public:
         cOutputMode_Surround = 2,
     };
 
+    // Six aux buses exist; the Cafe sound system renders three of them, so cAuxBus_D, cAuxBus_E and
+    // cAuxBus_F are mapped onto cAuxBus_A, cAuxBus_B and cAuxBus_C when effects are attached.
     enum AuxBus
     {
         cAuxBus_A = 0,
         cAuxBus_B = 1,
         cAuxBus_C = 2,
+        cAuxBus_D = 3,
+        cAuxBus_E = 4,
+        cAuxBus_F = 5,
     };
 };
 

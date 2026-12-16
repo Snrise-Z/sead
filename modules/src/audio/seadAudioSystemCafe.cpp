@@ -1,11 +1,35 @@
 #include <audio/seadAudioSystemCafe.h>
 
+#include <nn/atk/atk_AuxBus.h>
+#include <nn/atk/atk_SoundSystem.h>
 #include <nn/atk/detail/HardwareManager.h>
 #include <nn/atk/detail/SoundThread.h>
 #include <nn/atk/detail/Util.h>
 
 namespace sead
 {
+namespace
+{
+// Translates a sead aux bus into the aux bus of the sound system it is rendered on.
+nn::atk::AuxBus toAtkAuxBus(AudioGlobal::AuxBus bus)
+{
+    switch (bus)
+    {
+    case AudioGlobal::cAuxBus_A:
+    case AudioGlobal::cAuxBus_D:
+        return nn::atk::AuxBus::AuxBus_A;
+    case AudioGlobal::cAuxBus_B:
+    case AudioGlobal::cAuxBus_E:
+        return nn::atk::AuxBus::AuxBus_B;
+    case AudioGlobal::cAuxBus_C:
+    case AudioGlobal::cAuxBus_F:
+        return nn::atk::AuxBus::AuxBus_C;
+    default:
+        return nn::atk::AuxBus::AuxBus_A;
+    }
+}
+}  // namespace
+
 AudioSystemCafe::~AudioSystemCafe() = default;
 
 bool AudioSystemCafe::setOutputMode(AudioGlobal::OutputMode mode)
@@ -54,6 +78,22 @@ AudioGlobal::OutputMode AudioSystemCafe::getDrcOutputModeInner_() const
     default:
         return static_cast<AudioGlobal::OutputMode>(4);
     }
+}
+
+void AudioSystemCafe::clearEffect(AudioGlobal::AuxBus bus, int)
+{
+    if (!mEnableNw)
+        return;
+
+    nn::atk::SoundSystem::ClearEffect(toAtkAuxBus(bus), nn::atk::OutputDevice_TV);
+}
+
+bool AudioSystemCafe::isFinishedClearEffect(AudioGlobal::AuxBus bus)
+{
+    if (!mEnableNw)
+        return true;
+
+    return nn::atk::SoundSystem::IsClearEffectFinished(toAtkAuxBus(bus), nn::atk::OutputDevice_TV);
 }
 
 void AudioSystemCafe::appendSoundFrameCallback(ISoundFrameCallback&)
