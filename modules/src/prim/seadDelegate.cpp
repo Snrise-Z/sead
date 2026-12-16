@@ -415,4 +415,7 @@ template class AnyDelegate1<const gsys::ModelProceduralShape::ResetArg&>;
 template class AnyDelegate1<gsys::ModelSceneGI::CalcLightPrePassCallbackArg&>;
 template class AnyDelegate1<const gsys::ShaderContext::CallbackArg&>;
 template class AnyDelegate2<agl::DrawContext*, const gsys::ModelScenePfx::HDRComposeReplacerArg&>;
+// The Volante node map is not decompiled far enough to instantiate its type-erased layer callback
+// itself, so the out-of-line copies of the unbind dummy are forced here instead.
+template class AnyDelegate1<ksys::vlt::LayerHandle*>;
 }  // namespace sead
