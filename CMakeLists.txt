@@ -11,8 +11,11 @@ set_property(
 )
 
 add_library(sead OBJECT
+  include/audio/seadAudioDrcVsCtrlCafe.h
+  include/audio/seadAudioFsSoundArchiveCafe.h
   include/audio/seadAudioGlobal.h
   include/audio/seadAudioMgr.h
+  include/audio/seadAudioMemorySoundArchiveCafe.h
   include/audio/seadAudioPlayer.h
   include/audio/seadAudioPlayerCafe.h
   include/audio/seadAudioResourceLoader.h
@@ -22,15 +25,17 @@ add_library(sead OBJECT
   include/audio/seadAudioSoundArchiveBaseCafe.h
   include/audio/seadAudioSoundHeapCafe.h
   include/audio/seadAudioSubsetBase.h
+  include/audio/seadAudioTask.h
   include/audio/seadAudioSystem.h
   include/audio/seadAudioSystemCafe.h
-  include/audio/seadAudioTaskThreadCafe.h
+  modules/src/audio/seadAudioDrcVsCtrlCafe.cpp
+  modules/src/audio/seadAudioFsSoundArchiveCafe.cpp
+  modules/src/audio/seadAudioMemorySoundArchiveCafe.cpp
   modules/src/audio/seadAudioMgr.cpp
   modules/src/audio/seadAudioPlayer.cpp
   modules/src/audio/seadAudioResetter.cpp
   modules/src/audio/seadAudioResetterCafe.cpp
   modules/src/audio/seadAudioSettingParameter.cpp
-  modules/src/audio/seadAudioSoundArchiveBaseCafe.cpp
   modules/src/audio/seadAudioSoundHeapCafe.cpp
   modules/src/audio/seadAudioSystemCafe.cpp
   modules/src/audio/seadAudioTaskThreadCafe.cpp
@@ -424,6 +429,9 @@ target_compile_options(sead PRIVATE -fno-strict-aliasing)
 target_compile_options(sead PRIVATE -Wall -Wextra -Wdeprecated)
 target_compile_options(sead PRIVATE -Wno-invalid-offsetof)
 target_include_directories(sead PUBLIC include/)
+# The Cafe audio classes sit on top of the nn::atk sound library, whose headers live in the
+# in-tree aal library.
+target_include_directories(sead PUBLIC ${CMAKE_SOURCE_DIR}/lib/aal/include)
 target_include_directories(sead PRIVATE ../../src)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/aal/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/agl/include)

@@ -19,7 +19,8 @@ public:
         Memory = 1,
     };
 
-    virtual ~AudioSoundArchiveBaseCafe();
+    explicit AudioSoundArchiveBaseCafe(ArchiveType type) : mArchiveType(type) {}
+    virtual ~AudioSoundArchiveBaseCafe() = default;
 
     virtual bool open(const void* data) = 0;
     virtual void close() = 0;
