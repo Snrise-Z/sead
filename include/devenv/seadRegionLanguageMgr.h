@@ -8,14 +8,24 @@
 namespace sead
 {
 class Heap;
-class LanguageID;
 
 class RegionLanguageMgr
 {
     SEAD_SINGLETON_DISPOSER(RegionLanguageMgr)
 
 public:
-    struct InitArg;
+    struct InitArg
+    {
+        /// Mask string that is parsed if the mask file cannot be read.
+        const char* mDefaultMaskStr = nullptr;  // 0x00
+        /// Text used to represent the region language while the mask file is not loaded.
+        SafeString mRegionLanguageText;  // 0x08
+        /// Path of the file that provides the mask and the region language text.
+        const char* mRegionLanguageMaskFilePath = nullptr;  // 0x18
+        /// Path of the config file used in debug builds.
+        const char* mDebugConfigFilePath = nullptr;  // 0x20
+        Heap* mHeap = nullptr;                       // 0x28
+    };
 
     void initialize(const InitArg& arg);
 
@@ -24,7 +34,7 @@ private:
     ~RegionLanguageMgr();
 
     void loadMask_(RingBuffer<RegionLanguageID>* mask, const InitArg& arg);
-    void parseRegionLanguageMaskStr_(RingBuffer<RegionLanguageID>* mask,
+    bool parseRegionLanguageMaskStr_(RingBuffer<RegionLanguageID>* mask,
                                      const SafeStringBase<char>& str) const;
     void setRegionLanguageWithCheckMask_(RegionID region, LanguageID language,
                                          const RingBuffer<RegionLanguageID>& mask);

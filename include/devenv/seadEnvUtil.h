@@ -7,6 +7,11 @@ namespace sead
 {
 SEAD_ENUM(RegionLanguageID, JPja, USen, USes, USfr, USpt, EUen, EUes, EUfr, EUde, EUit, EUpt, EUnl, EUru, KRko, CNzh, TWzh)
 SEAD_ENUM(RegionID, JP, US, EU, KR, CN, TW)
+SEAD_ENUM(LanguageID, ja, en, es, fr, de, it, pt, nl, ru, ko, zh)
+
+/// Language/region information queried from the system (used until a RegionLanguageMgr exists).
+RegionID getRegionFromSystem_();
+LanguageID getLanguageFromSystem_();
 
 /// Assigns `region` the index of the region whose name matches `name`.
 /// Returns whether a matching region was found.
