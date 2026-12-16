@@ -23,6 +23,7 @@ add_library(sead OBJECT
   include/audio/seadAudioSystem.h
   include/audio/seadAudioSystemCafe.h
   modules/src/audio/seadAudioMgr.cpp
+  modules/src/audio/seadAudioPlayer.cpp
   modules/src/audio/seadAudioResetter.cpp
 
   include/basis/seadNew.h
@@ -313,6 +314,7 @@ add_library(sead OBJECT
   modules/src/stream/seadStream.cpp
   modules/src/stream/seadStreamFormat.cpp
 
+  include/thread/seadAsyncPatternRumbleThread.h
   include/thread/seadAtomic.h
   include/thread/seadCriticalSection.h
   include/thread/seadDelegateThread.h
@@ -325,6 +327,7 @@ add_library(sead OBJECT
   include/thread/seadThread.h
   include/thread/seadThreadLocalStorage.h
   include/thread/seadThreadUtil.h
+  modules/src/thread/seadAsyncPatternRumbleThread.cpp
   modules/src/thread/seadDelegateThread.cpp
   modules/src/thread/seadReadWriteLock.cpp
   modules/src/thread/seadSpinLock.cpp

@@ -107,11 +107,11 @@ public:
         return span;
     }
 
-private:
-    s64 mSpan;
-
     /// Number of ticks per second. This is platform specific.
     static const s64 cFrequency;
+
+private:
+    s64 mSpan;
 };
 
 }  // namespace sead

@@ -28,6 +28,7 @@ protected:
     Controller* mController;
 
     friend class Controller;
+    friend class AsyncPatternRumbleThread;
 };
 #ifdef cafe
 static_assert(sizeof(ControllerAddon) == 0x14, "sead::ControllerAddon size mismatch");
