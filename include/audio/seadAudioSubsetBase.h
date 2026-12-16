@@ -39,6 +39,7 @@ public:
 
 protected:
     friend class AudioMgr;
+    friend class AudioSettingParameter;
 
     // List node used by AudioSettingParameter and AudioMgr (list offset 0x8).
     ListNode mListNode;

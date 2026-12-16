@@ -42,6 +42,7 @@ public:
 
 private:
     friend class AudioResetter;
+    friend class AudioResetterCafe;
 
     AudioSystem* mAudioSystem;                // 0x28
     AudioResetter* mAudioResetter;            // 0x30

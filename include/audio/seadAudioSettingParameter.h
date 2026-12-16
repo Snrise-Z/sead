@@ -4,6 +4,7 @@
 #include <audio/seadAudioSubsetBase.h>
 #include <basis/seadTypes.h>
 #include <container/seadOffsetList.h>
+#include <framework/seadTaskParameter.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 namespace sead
@@ -15,9 +16,9 @@ class AudioSystem;
 
 // Holds the audio objects and subsets that AudioMgr installs when it is prepared.  AudioMgr is
 // allowed to read the members directly.
-class AudioSettingParameter
+class AudioSettingParameter : public TaskParameter
 {
-    SEAD_RTTI_BASE(AudioSettingParameter)
+    SEAD_RTTI_OVERRIDE(AudioSettingParameter, TaskParameter)
 
 public:
     AudioSettingParameter();

@@ -7,8 +7,6 @@ namespace sead
 {
 AudioResetter::AudioResetter() : mAudioMgr(nullptr) {}
 
-AudioResetter::~AudioResetter() = default;
-
 void AudioResetter::initialize(AudioMgr& audioMgr)
 {
     mAudioMgr = &audioMgr;

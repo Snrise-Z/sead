@@ -20,13 +20,19 @@ add_library(sead OBJECT
   include/audio/seadAudioResetterCafe.h
   include/audio/seadAudioSettingParameter.h
   include/audio/seadAudioSoundArchiveBaseCafe.h
+  include/audio/seadAudioSoundHeapCafe.h
   include/audio/seadAudioSubsetBase.h
   include/audio/seadAudioSystem.h
   include/audio/seadAudioSystemCafe.h
+  include/audio/seadAudioTaskThreadCafe.h
   modules/src/audio/seadAudioMgr.cpp
   modules/src/audio/seadAudioPlayer.cpp
   modules/src/audio/seadAudioResetter.cpp
+  modules/src/audio/seadAudioResetterCafe.cpp
+  modules/src/audio/seadAudioSettingParameter.cpp
   modules/src/audio/seadAudioSoundArchiveBaseCafe.cpp
+  modules/src/audio/seadAudioSoundHeapCafe.cpp
+  modules/src/audio/seadAudioTaskThreadCafe.cpp
 
   include/basis/seadNew.h
   include/basis/seadRawPrint.h
@@ -417,6 +423,7 @@ target_compile_options(sead PRIVATE -Wall -Wextra -Wdeprecated)
 target_compile_options(sead PRIVATE -Wno-invalid-offsetof)
 target_include_directories(sead PUBLIC include/)
 target_include_directories(sead PRIVATE ../../src)
+target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/aal/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/agl/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/gsys/include)
 target_include_directories(sead PRIVATE ${CMAKE_SOURCE_DIR}/lib/xlink2/include)

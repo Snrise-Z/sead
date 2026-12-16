@@ -12,7 +12,7 @@ class AudioResetter
 {
 public:
     AudioResetter();
-    virtual ~AudioResetter();
+    virtual ~AudioResetter() = default;
 
     virtual void initialize(AudioMgr& audioMgr);
     virtual void calc() = 0;

@@ -19,6 +19,11 @@ public:
     void finalize() override;
     void calc() override;
 
+    /// Stops every sound that is currently playing, fading out over the given number of frames.
+    void stopAll(int fade_frame);
+    /// Resumes every sound that was stopped by stopAll, fading in over the given number of frames.
+    void unpauseAll(int fade_frame);
+
 private:
     u8 _8[0x3c0];
 };
