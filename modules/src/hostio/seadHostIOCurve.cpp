@@ -160,10 +160,44 @@ T curveHermit2D_(f32 t_, const CurveDataInfo* info, const T* f)
         {
             const auto x = (t - f[j]) / (f[j + 3] - f[j]);
             return ((2 * x * x * x) - (3 * x * x) + 1) * f[j + 1]  // (2t^3 - 3t^2 + 1)p0
-                   + ((-2 * x * x * x) + (3 * x * x)) * f[j + 4]   // (-2t^3 + 2t^2)p1
+                   + ((-2 * x * x * x) + (3 * x * x)) * f[j + 4]   // (-2t^3 + 3t^2)p1
                    + ((x * x * x) - (x * x)) * f[j + 5]            // (t^3 - t^2)m1
                    + ((x * x * x) - (2 * x * x) + x) * f[j + 2]    // (t^3 - 2t^2 + t)m0
                 ;
+        }
+    }
+
+    return 0;
+}
+
+template <typename T>
+T curveHermit2DSmooth_(f32 t_, const CurveDataInfo* info, const T* f)
+{
+    const T t = t_;
+    const s8 n = info->numUse / 3;
+    if (f[0] >= t)
+        return f[1];
+
+    if (f[3 * (n - 1)] <= t)
+        return f[3 * (n - 1) + 1];
+
+    for (s32 i = 0; i < n; ++i)
+    {
+        const auto j = 3 * i;
+        if (f[j + 3] > t)
+        {
+            // Hermite interpolation whose tangents are scaled by the length of the segment, so
+            // that the curve stays smooth when the control points are not uniformly spaced.
+            const T distance = f[j + 3] - f[j];
+            const T x = (t - f[j]) / distance;
+            const T startValueWeight = (2 * x * x * x) - (3 * x * x) + 1;  // (2t^3 - 3t^2 + 1)
+            const T endValueWeight = (-2 * x * x * x) + (3 * x * x);       // (-2t^3 + 3t^2)
+            const T startTangentWeight =
+                ((x * x * x) - (2 * x * x) + x) * distance;                 // (t^3 - 2t^2 + t)d
+            const T endTangentWeight = ((x * x * x) - (x * x)) * distance;  // (t^3 - t^2)d
+
+            return startValueWeight * f[j + 1] + endValueWeight * f[j + 4] +
+                   startTangentWeight * f[j + 2] + endTangentWeight * f[j + 5];
         }
     }
 

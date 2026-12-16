@@ -102,7 +102,7 @@ public:
 
     void signalFinishEvent() { mFinishEvent.setSignal(); }
     void resetFinishEvent() { mFinishEvent.resetSignal(); }
-    u32 addNumDoneJobs(u32 num) { return mNumDoneJobs.fetchAdd(num); }
+    u32 addNumDoneJobs(u32 num) { return mNumDoneJobs.fetchAdd(num) + num; }
 
 protected:
     virtual bool isDone_() { return mNumDoneJobs == getNumJobs(); }
