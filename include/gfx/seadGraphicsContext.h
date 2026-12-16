@@ -16,7 +16,10 @@ public:
     GraphicsContext();
 
     void setDepthWriteEnable(bool enable) { mDepthWriteEnable = enable; }
+    void setDepthClampEnable(bool enable) { mDepthClampEnable = enable; }
+
     void setColorMask(u32 mask) { mColorMask = mask; }
+    u32 getColorMask() const { return mColorMask; }
 
     void apply(DrawContext* drawContext) const;
     void applyDepthAndStencilTest(DrawContext* drawContext) const;
@@ -25,6 +28,7 @@ public:
     void applyCullingAndPolygonModeAndPolygonOffset(DrawContext* drawContext) const;
 
     void setDepthTestEnable(bool enable) { mDepthTestEnable = enable; }
+    void setBlendEnableMask(u32 mask) { mBlendEnableMask = mask; }
     void setBlendEnable(u32 target, bool enable)
     {
         if (enable)
