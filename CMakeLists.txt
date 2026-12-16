@@ -361,6 +361,7 @@ add_library(sead OBJECT
 )
 
 target_sources(sead PRIVATE
+  include/hostio/seadHostIOContext.h
   include/hostio/seadHostIOCurve.h
   modules/src/hostio/seadHostIOCurve.cpp
 )
