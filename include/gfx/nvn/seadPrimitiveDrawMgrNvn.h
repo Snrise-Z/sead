@@ -1,6 +1,7 @@
 #ifndef SEAD_PRIMITIVE_DRAW_MGR_NVN_H_
 #define SEAD_PRIMITIVE_DRAW_MGR_NVN_H_
 
+#include <devenv/seadFontMgr.h>
 #include <gfx/seadColor.h>
 #include <gfx/seadDrawContext.h>
 #include <gfx/seadPrimitiveDrawMgrBase.h>
@@ -19,7 +20,6 @@ class PrimitiveDrawMgrNvn : public PrimitiveDrawMgrBase
     SEAD_SINGLETON_DISPOSER(PrimitiveDrawMgrNvn)
 public:
     PrimitiveDrawMgrNvn();
-    virtual ~PrimitiveDrawMgrNvn() = default;
 
     void prepareFromBinaryImpl(Heap* heap, const void* bin_data, u32 bin_size) override;
     void prepareImpl(Heap* heap, const SafeString& path) override;
@@ -55,9 +55,16 @@ public:
                             const Color4f& color1) override;
     void drawCylinder32Impl(DrawContext* context, const Matrix34f& model_mtx, const Color4f& color0,
                             const Color4f& color1) override;
+    virtual ~PrimitiveDrawMgrNvn();
+
+    void swapUniformBlockBuffer();
 
 private:
     void createBuffer_(NVNbuffer* buffer, ptrdiff_t offset, size_t size);
+    void drawImpl_(NVNcommandBuffer* command_buffer, NVNdrawPrimitive primitive,
+                   const Matrix34f& model_mtx, const Color4f& color0, const Color4f& color1,
+                   NVNbuffer* vertex_buffer, u32 vertex_num, NVNbuffer* index_buffer, u32 index_num,
+                   const Texture* texture, const Vector2f* uv0, const Vector2f* uv1);
 
     NVNprogram mProgram;                   // 0x28
     NVNbuffer mShaderBuffer;               // 0xe8
@@ -112,12 +119,12 @@ private:
     NVNbuffer mCylinderLVertexBuffer;  // 0x720
     NVNbuffer mCylinderLIndexBuffer;   // 0x750
 
-    NVNbuffer mUniformBuffer;    // 0x780
-    void* mUniformBlockBuffer;   // 0x7b0
-    u32 mUniformBlockIndex;      // 0x7b8
-    u32 mPrevUniformBlockIndex;  // 0x7bc
-    u32 mUniformBlockStride;     // 0x7c0
-    u16 mField7c4;               // 0x7c4
+    NVNbuffer mUniformBuffer;          // 0x780
+    void* mUniformBlockMap;            // 0x7b0
+    UniformBlockBuffer mUniformBlock;  // 0x7b8
+    u32 mUniformBufferSize;            // 0x7c0
+    bool mUniformBlockFull;            // 0x7c4
+    bool mTextureEnabled;              // 0x7c5
 };
 
 }  // namespace sead
