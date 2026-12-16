@@ -167,6 +167,8 @@ private:
     f32 mBottom;
     f32 mLeft;
     f32 mRight;
+
+    friend class OrthoCamera;
 };
 
 class FrustumProjection : public Projection

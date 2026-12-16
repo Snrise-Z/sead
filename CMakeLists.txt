@@ -152,6 +152,8 @@ add_library(sead OBJECT
   modules/src/framework/seadFramework.cpp
   modules/src/framework/seadGameFramework.cpp
   modules/src/framework/seadMethodTree.cpp
+  modules/src/framework/seadMethodTreeMgr.cpp
+  modules/src/framework/seadNullFaderTask.cpp
   modules/src/framework/seadProcessMeter.cpp
   modules/src/framework/seadProcessMeterBar.cpp
   modules/src/framework/seadSingleScreenMethodTreeMgr.cpp
@@ -261,6 +263,7 @@ add_library(sead OBJECT
   include/prim/seadFormatPrint.h
   include/prim/seadLongBitFlag.h
   include/prim/seadMemUtil.h
+  include/prim/seadMessageSetBase.h
   include/prim/seadNamable.h
   include/prim/seadPtrUtil.h
   include/prim/seadRuntimeTypeInfo.h
@@ -281,6 +284,7 @@ add_library(sead OBJECT
   modules/src/prim/seadEnum.cpp
   modules/src/prim/seadFormatPrint.cpp
   modules/src/prim/seadMemUtil.cpp
+  modules/src/prim/seadMessageSetBase.cpp
   modules/src/prim/seadSafeString.cpp
   modules/src/prim/seadSafeStringFormat.cpp
   modules/src/prim/seadSafeStringInst.cpp
@@ -400,6 +404,7 @@ if(SEAD_PLATFORM STREQUAL "nin")
 
   target_sources(sead PRIVATE
     include/controller/nin/seadNinJoyNpadDevice.h
+    modules/src/controller/nin/seadNinJoyNpadDevice.cpp
 
     include/filedevice/nin/seadNinAocFileDeviceNin.h
     include/filedevice/nin/seadNinContentFileDeviceNin.h
@@ -415,6 +420,7 @@ if(SEAD_PLATFORM STREQUAL "nin")
     modules/src/filedevice/nin/seadNinSDFileDeviceNin.cpp
 
     include/thread/nin/seadThreadLocalStorageNin.hpp
+    modules/src/prim/nin/seadMemUtilNin.cpp
     modules/src/thread/nin/seadCriticalSectionNin.cpp
     modules/src/thread/nin/seadEventNin.cpp
     modules/src/thread/nin/seadMessageQueueNin.cpp

@@ -392,4 +392,8 @@ void XmlDocument::parseXml_(ReadStream* stream, Heap* heap, bool flag)
         mContentBuffer = nullptr;
     }
 }
+
+// XmlElement is not decompiled yet, so the attribute list's freeBuffer is instantiated explicitly
+// to make sure the symbol is emitted.
+template void ObjList<XmlElement::XmlAttribute>::freeBuffer();
 }  // namespace sead

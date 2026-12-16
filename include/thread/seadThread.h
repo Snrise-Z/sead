@@ -95,6 +95,8 @@ protected:
     Thread(Heap* heap, nn::os::ThreadType*, u32);
 #endif
 
+    friend class MemUtil;
+
     virtual void run_();
     virtual void calc_(MessageQueue::Element msg) = 0;
 #if SEAD_THREAD_GETFIBER
@@ -214,6 +216,8 @@ protected:
     static u32 getCurrentThreadID_();
 
 private:
+    friend class MemUtil;
+
     ThreadList mList;
     CriticalSection mListCS;
     Thread* mMainThread = nullptr;

@@ -8,7 +8,6 @@ class NullFaderTask : public FaderTaskBase
 {
 public:
     NullFaderTask(const TaskConstructArg& arg);
-    ~NullFaderTask() override;
 
     void pauseDraw(bool b) override;
     void pauseDrawRec(bool b) override;
