@@ -7,6 +7,7 @@
 #include <nn/vfx/vfx_System.h>
 #include <thread/seadCriticalSection.h>
 
+#include "ptcl/seadPtclEditorInterface.h"
 #include "ptcl/seadPtclHeap.h"
 
 namespace sead
@@ -49,7 +50,7 @@ public:
 private:
     void* mModelBuffer;                    // 0x1898
     u64 _18a0;                             // 0x18a0
-    u8 mEditorInterface[0x2910 - 0x18a8];  // 0x18a8
+    PtclEditorInterface mEditorInterface;  // 0x18a8
 
 public:
     // Cached by xlink2 for its debug output.
