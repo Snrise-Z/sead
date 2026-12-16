@@ -112,14 +112,9 @@ inline bool LongBitFlag<N>::isZero() const
 template <s32 N>
 inline int LongBitFlag<N>::countOnBit() const
 {
-    // This is pretty inefficient, but it appears to be how popcount is implemented
-    // in Lunchpack's Lp::Sys::ActorSystem::countActiveChildNum.
     s32 count = 0;
-    for (s32 i = 0; i < N; ++i)
-    {
-        if (isOnBit(i))
-            ++count;
-    }
+    for (const Word word : mStorage)
+        count += BitFlagUtil::countOnBit(word);
     return count;
 }
 

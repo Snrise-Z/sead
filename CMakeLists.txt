@@ -288,6 +288,7 @@ add_library(sead OBJECT
   modules/src/prim/seadEndian.cpp
   modules/src/prim/seadEnum.cpp
   modules/src/prim/seadFormatPrint.cpp
+  modules/src/prim/seadLongBitFlag.cpp
   modules/src/prim/seadMemUtil.cpp
   modules/src/prim/seadMessageSetBase.cpp
   modules/src/prim/seadSafeString.cpp
