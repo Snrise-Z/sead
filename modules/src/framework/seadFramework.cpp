@@ -15,6 +15,8 @@ Framework::CreateSystemTaskArg::CreateSystemTaskArg()
 
 Framework::InitializeArg::InitializeArg() : heap_size(0x3000000), arena(nullptr) {}
 
+Framework::RunArg::RunArg() : prepare_stack_size(0), prepare_priority(-1) {}
+
 void Framework::initialize(const InitializeArg& arg)
 {
     if (arg.arena)

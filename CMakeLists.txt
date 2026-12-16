@@ -169,6 +169,7 @@ add_library(sead OBJECT
   include/gfx/seadDrawContext.h
   include/gfx/seadDrawLockContext.h
   include/gfx/seadFrameBuffer.h
+  include/gfx/seadGraphics.h
   include/gfx/seadGraphicsContext.h
   include/gfx/seadPrimitiveDrawMgrBase.h
   include/gfx/seadPrimitiveDrawUtil.h
@@ -186,6 +187,7 @@ add_library(sead OBJECT
   modules/src/gfx/seadColor.cpp
   modules/src/gfx/seadDrawLockContext.cpp
   modules/src/gfx/seadFrameBuffer.cpp
+  modules/src/gfx/seadGraphics.cpp
   modules/src/gfx/seadPrimitiveDrawer.cpp
   modules/src/gfx/seadPrimitiveRenderer.cpp
   # modules/src/gfx/seadPrimitiveRendererUtil.cpp
@@ -374,6 +376,7 @@ target_sources(sead PRIVATE
   include/hostio/seadHostIOContext.h
   include/hostio/seadHostIOCurve.h
   modules/src/hostio/seadHostIOCurve.cpp
+  modules/src/hostio/seadHostIOMgr.cpp
 )
 if(SEAD_DEBUG)
   target_sources(sead PRIVATE

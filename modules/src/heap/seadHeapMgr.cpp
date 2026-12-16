@@ -89,6 +89,103 @@ bool HeapMgr::isContainedInAnyHeap(const void* ptr)
     }
     return false;
 }
+
+// NON_MATCHING: only register allocation and instruction scheduling differ (the cache pointer and
+// the current-heap scratch register are swapped and basic blocks are laid out differently); the
+// search order and results are identical.
+Heap* HeapMgr::findContainHeap(const void* ptr) const
+{
+    FindContainHeapCache* cache = nullptr;
+    Thread* current_thread = nullptr;
+
+    if (ThreadMgr::instance() != nullptr)
+    {
+        current_thread = ThreadMgr::instance()->getCurrentThread();
+        if (current_thread != nullptr)
+            cache = current_thread->getFindContainHeapCache();
+    }
+
+    Heap* heap = nullptr;
+    Heap* current_heap = nullptr;
+    if (current_thread != nullptr)
+        current_heap = current_thread->getCurrentHeap();
+
+    if (cache != nullptr)
+    {
+        heap = cache->tryAddHeap();
+        if (heap != nullptr && heap->mChildren.size() == 0 && heap->isInclude(ptr))
+        {
+            cache->resetHeap();
+            return heap;
+        }
+        cache->resetHeap();
+
+        if (current_heap != nullptr && current_heap != heap &&
+            current_heap->mChildren.size() == 0 && current_heap->isInclude(ptr))
+        {
+            cache->setHeap(current_heap);
+            return current_heap;
+        }
+
+        sHeapTreeLockCS.lock();
+
+        Heap* cached_heap = cache->getHeap();
+        if (cached_heap != nullptr && cached_heap != heap)
+        {
+            Heap* found = cached_heap->findContainHeap_(ptr);
+            if (found != nullptr)
+            {
+                if (found != cached_heap)
+                    cache->setHeap(found);
+                sHeapTreeLockCS.unlock();
+                return found;
+            }
+            heap = cached_heap;
+        }
+
+        if (current_heap != nullptr && current_heap != heap)
+        {
+            Heap* found = current_heap->findContainHeap_(ptr);
+            if (found != nullptr)
+            {
+                cache->setHeap(found);
+                sHeapTreeLockCS.unlock();
+                return found;
+            }
+        }
+    }
+    else
+    {
+        sHeapTreeLockCS.lock();
+    }
+
+    for (auto& root_heap : sRootHeaps)
+    {
+        Heap* found = root_heap.findContainHeap_(ptr);
+        if (found != nullptr)
+        {
+            if (cache != nullptr)
+                cache->setHeap(found);
+            sHeapTreeLockCS.unlock();
+            return found;
+        }
+    }
+
+    for (auto& independent_heap : sIndependentHeaps)
+    {
+        Heap* found = independent_heap.findContainHeap_(ptr);
+        if (found != nullptr)
+        {
+            if (cache != nullptr)
+                cache->setHeap(found);
+            sHeapTreeLockCS.unlock();
+            return found;
+        }
+    }
+
+    sHeapTreeLockCS.unlock();
+    return nullptr;
+}
 void HeapMgr::dumpTreeYAML(WriteStream& stream)
 {
     sHeapTreeLockCS.lock();

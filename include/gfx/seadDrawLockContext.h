@@ -18,6 +18,9 @@ public:
 private:
     [[maybe_unused]] u32 _8 = 0;
     CriticalSection mCriticalSection{};
+
+    /// Trailing region that is not touched by any decompiled function.
+    u8 _50[0x10];
 };
 
 }  // namespace sead

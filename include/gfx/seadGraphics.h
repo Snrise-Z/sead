@@ -38,6 +38,7 @@ public:
 
     virtual ~Graphics();
 
+    void initialize(Heap* heap);
     void lockDrawContext();
     void unlockDrawContext();
     void initHostIO();
@@ -78,7 +79,7 @@ public:
     static f32 sDefaultDeviceZOffset;
 
 private:
-    UnknownCallback _20;
+    UnknownCallback mDrawLockCallback;
     DrawLockContext* mDrawLockContext;
 };
 
