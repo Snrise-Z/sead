@@ -19,12 +19,14 @@ add_library(sead OBJECT
   include/audio/seadAudioResetter.h
   include/audio/seadAudioResetterCafe.h
   include/audio/seadAudioSettingParameter.h
+  include/audio/seadAudioSoundArchiveBaseCafe.h
   include/audio/seadAudioSubsetBase.h
   include/audio/seadAudioSystem.h
   include/audio/seadAudioSystemCafe.h
   modules/src/audio/seadAudioMgr.cpp
   modules/src/audio/seadAudioPlayer.cpp
   modules/src/audio/seadAudioResetter.cpp
+  modules/src/audio/seadAudioSoundArchiveBaseCafe.cpp
 
   include/basis/seadNew.h
   include/basis/seadRawPrint.h
