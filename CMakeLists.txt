@@ -290,6 +290,7 @@ add_library(sead OBJECT
   include/prim/seadTypedBitFlag.h
   include/prim/seadTypedLongBitFlag.h
   include/prim/seadXmlDocument.h
+  include/prim/seadXmlElement.h
   include/prim/seadXmlUtil.h
   modules/src/prim/seadBitFlag.cpp
   modules/src/prim/seadDelegate.cpp
@@ -305,6 +306,7 @@ add_library(sead OBJECT
   modules/src/prim/seadStringBuilder.cpp
   modules/src/prim/seadStringUtil.cpp
   modules/src/prim/seadXmlDocument.cpp
+  modules/src/prim/seadXmlElement.cpp
   modules/src/prim/seadXmlUtil.cpp
 
   include/ptcl/seadEmitterSet.h
