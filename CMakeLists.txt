@@ -383,6 +383,12 @@ target_sources(sead PRIVATE
   modules/src/hostio/seadHostIOCurve.cpp
   modules/src/hostio/seadHostIOMgr.cpp
 )
+
+# The game-tree physics constraint wrappers are declared in sead because game tasks report them as
+# library gaps; this header mirrors src/KingSystem/Physics/Constraint.
+target_sources(sead PRIVATE
+  include/KingSystem/Physics/Constraint/physHingeCs.h
+)
 if(SEAD_DEBUG)
   target_sources(sead PRIVATE
     include/hostio/seadHostIOEventListener.h
