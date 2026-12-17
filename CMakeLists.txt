@@ -399,6 +399,13 @@ target_sources(sead PRIVATE
 target_sources(sead PRIVATE
   include/KingSystem/Physics/Constraint/physHingeCs.h
 )
+
+# The Priest Boss AI tree variable is declared in sead because game tasks report its entry-actor
+# helpers as library gaps; the header gathers the declarations that are split between
+# src/Game/Actor/actPriestBossMetaAIUnit.h and src/Game/Actor/System/actPriestBossMetaAIUnit.h.
+target_sources(sead PRIVATE
+  include/uking/act/actPriestBossMetaAIUnit.h
+)
 if(SEAD_DEBUG)
   target_sources(sead PRIVATE
     include/hostio/seadHostIOEventListener.h
