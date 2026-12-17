@@ -124,11 +124,13 @@ add_library(sead OBJECT
   include/filedevice/seadFileDeviceMgr.h
   include/filedevice/seadMainFileDevice.h
   include/filedevice/seadPath.h
+  include/filedevice/seadPathPrefixFileDevice.h
   modules/src/filedevice/seadArchiveFileDevice.cpp
   modules/src/filedevice/seadFileDevice.cpp
   modules/src/filedevice/seadFileDeviceMgr.cpp
   modules/src/filedevice/seadMainFileDevice.cpp
   modules/src/filedevice/seadPath.cpp
+  modules/src/filedevice/seadPathPrefixFileDevice.cpp
 
   include/framework/nx/seadGameFrameworkNx.h
   include/framework/seadCalculateTask.h
