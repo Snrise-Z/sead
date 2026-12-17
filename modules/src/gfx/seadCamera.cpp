@@ -1,10 +1,76 @@
 #include "gfx/seadCamera.h"
+#include <math/seadRay.h>
 #include "basis/seadRawPrint.h"
 #include "gfx/seadProjection.h"
 
 namespace sead
 {
 Camera::~Camera() = default;
+
+void Camera::getWorldPosByMatrix(Vector3f* dst) const
+{
+    dst->set(-mMatrix.m[0][0] * mMatrix.m[0][3] - mMatrix.m[1][0] * mMatrix.m[1][3] -
+                 mMatrix.m[2][0] * mMatrix.m[2][3],
+             -mMatrix.m[0][1] * mMatrix.m[0][3] - mMatrix.m[1][1] * mMatrix.m[1][3] -
+                 mMatrix.m[2][1] * mMatrix.m[2][3],
+             -mMatrix.m[0][2] * mMatrix.m[0][3] - mMatrix.m[1][2] * mMatrix.m[1][3] -
+                 mMatrix.m[2][2] * mMatrix.m[2][3]);
+}
+
+void Camera::getLookVectorByMatrix(Vector3f* dst) const
+{
+    dst->set(mMatrix.m[2][0], mMatrix.m[2][1], mMatrix.m[2][2]);
+}
+
+void Camera::getRightVectorByMatrix(Vector3f* dst) const
+{
+    dst->set(mMatrix.m[0][0], mMatrix.m[0][1], mMatrix.m[0][2]);
+}
+
+void Camera::getUpVectorByMatrix(Vector3f* dst) const
+{
+    dst->set(mMatrix.m[1][0], mMatrix.m[1][1], mMatrix.m[1][2]);
+}
+
+void Camera::worldPosToCameraPosByMatrix(Vector3f* dst, const Vector3f& world_pos) const
+{
+    dst->setMul(mMatrix, world_pos);
+}
+
+// NON_MATCHING: the original computes the rotation terms before the world position terms and
+// keeps them in different registers; the arithmetic order of each component is identical.
+void Camera::cameraPosToWorldPosByMatrix(Vector3f* dst, const Vector3f& camera_pos) const
+{
+    const Vector3f right(mMatrix.m[0][0], mMatrix.m[0][1], mMatrix.m[0][2]);
+    const Vector3f up(mMatrix.m[1][0], mMatrix.m[1][1], mMatrix.m[1][2]);
+    const Vector3f look(mMatrix.m[2][0], mMatrix.m[2][1], mMatrix.m[2][2]);
+
+    Vector3f world_pos;
+    getWorldPosByMatrix(&world_pos);
+    dst->set(world_pos + up * camera_pos.y + look * camera_pos.z + right * camera_pos.x);
+}
+
+void Camera::projectByMatrix(Vector2f* dst, const Vector3f& world_pos, const Projection& projection,
+                             const Viewport& viewport) const
+{
+    Vector3f camera_pos;
+    worldPosToCameraPosByMatrix(&camera_pos, world_pos);
+    projection.project(dst, camera_pos, viewport);
+}
+
+// NON_MATCHING: register allocation and instruction scheduling in the direction computation and
+// normalization differ; the arithmetic order of each component is identical.
+void Camera::unprojectRayByMatrix(Ray<Vector3f>* dst, const Vector3f& camera_pos) const
+{
+    const Vector3f right(mMatrix.m[0][0], mMatrix.m[0][1], mMatrix.m[0][2]);
+    const Vector3f up(mMatrix.m[1][0], mMatrix.m[1][1], mMatrix.m[1][2]);
+    const Vector3f look(mMatrix.m[2][0], mMatrix.m[2][1], mMatrix.m[2][2]);
+    Vector3f direction = up * camera_pos.y + look * camera_pos.z + right * camera_pos.x;
+    direction.normalize();
+
+    getWorldPosByMatrix(&dst->mOrigin);
+    dst->mDirection = direction;
+}
 
 LookAtCamera::~LookAtCamera() = default;
 
