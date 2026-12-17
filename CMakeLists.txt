@@ -165,6 +165,8 @@ add_library(sead OBJECT
   modules/src/framework/seadTaskBase.cpp
   modules/src/framework/seadTaskMgr.cpp
 
+  include/gfx/nin/seadDisplayBufferNvn.h
+  include/gfx/nin/seadFrameBufferNvn.h
   include/gfx/nin/seadGraphicsNvn.h
   include/gfx/nvn/seadDebugFontMgrNvn.h
   include/gfx/nvn/seadPrimitiveDrawMgrNvn.h
@@ -172,6 +174,7 @@ add_library(sead OBJECT
   include/gfx/seadColor.h
   include/gfx/seadDrawContext.h
   include/gfx/seadDrawLockContext.h
+  include/gfx/seadDisplayBuffer.h
   include/gfx/seadFrameBuffer.h
   include/gfx/seadGraphics.h
   include/gfx/seadGraphicsContext.h
@@ -183,6 +186,7 @@ add_library(sead OBJECT
   include/gfx/seadTextWriter.h
   include/gfx/seadTexture.h
   include/gfx/seadViewport.h
+  modules/src/gfx/nin/seadFrameBufferNvn.cpp
   modules/src/gfx/nin/seadGraphicsNvn.cpp
   modules/src/gfx/nvn/seadDebugFontMgrNvn.cpp
   modules/src/gfx/nvn/seadGraphicsContext.cpp
