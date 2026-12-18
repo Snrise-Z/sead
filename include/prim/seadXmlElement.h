@@ -33,6 +33,7 @@ public:
     XmlElement();
     virtual ~XmlElement();
 
+    const SafeString& getName() const { return mName; }
     void setName(const SafeString& name) { mName.copy(name); }
 
     XmlElement* getChild() const { return static_cast<XmlElement*>(mChild); }
