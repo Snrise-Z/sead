@@ -406,6 +406,12 @@ target_sources(sead PRIVATE
 target_sources(sead PRIVATE
   include/uking/act/actPriestBossMetaAIUnit.h
 )
+
+# The grass-height actor utility is declared in sead because game tasks report it as a library gap;
+# the header mirrors src/Game/Actor/actActorUtil.h.
+target_sources(sead PRIVATE
+  include/uking/act/actActorUtil.h
+)
 if(SEAD_DEBUG)
   target_sources(sead PRIVATE
     include/hostio/seadHostIOEventListener.h
