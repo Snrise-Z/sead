@@ -27,7 +27,7 @@ public:
         cDevicePosture_Invalid = 4,
     };
 
-    enum class AlphaFunc;
+    enum class AlphaFunc : u8;
     enum class DepthFunc : u8;
     enum class StencilFunc : u8;
     enum class StencilOp : u8;

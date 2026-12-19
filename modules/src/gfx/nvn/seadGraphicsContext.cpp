@@ -11,14 +11,14 @@ GraphicsContext::GraphicsContext()
 {
     mDepthTestEnable = true;
     mDepthWriteEnable = true;
-    _02 = false;
+    mAlphaTestEnable = false;
     mStencilTestEnable = false;
     mBlendEnableMask = 0xFF;
-    mBlendColor = Color4f(1.0f, 1.0f, 1.0f, 1.0f);
-    _18 = 0;
+    mBlendConstantColor = Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+    mAlphaTestRef = 0.0f;
     mColorMask = 0xFFFFFFFF;
-    mStencilRef = 0;
-    mStencilValueMask = 0xFFFFFFFF;
+    mStencilTestRef = 0;
+    mStencilTestMask = 0xFFFFFFFF;
 
     for (s32 i = 0; i < 8; ++i)
     {
@@ -38,16 +38,16 @@ GraphicsContext::GraphicsContext()
     mPolygonOffsetClamp = 0.0f;
     mDepthFunc = static_cast<Graphics::DepthFunc>(NVN_DEPTH_FUNC_LEQUAL);
     mCullingMode = static_cast<Graphics::CullingMode>(NVN_FACE_BACK);
-    _66 = 5;
-    mStencilFailOp = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
-    mStencilDepthFailOp = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
-    mStencilPassOp = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
-    mStencilFunc = static_cast<Graphics::StencilFunc>(NVN_STENCIL_FUNC_NEVER);
-    mPolygonMode = static_cast<Graphics::PolygonMode>(NVN_POLYGON_MODE_FILL);
-    _6c = 2;
+    mAlphaTestFunc = static_cast<Graphics::AlphaFunc>(NVN_ALPHA_FUNC_GREATER);
+    mStencilOpFail = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
+    mStencilOpZFail = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
+    mStencilOpZPass = static_cast<Graphics::StencilOp>(NVN_STENCIL_OP_KEEP);
+    mStencilTestFunc = static_cast<Graphics::StencilFunc>(NVN_STENCIL_FUNC_NEVER);
+    mPolygonModeFront = static_cast<Graphics::PolygonMode>(NVN_POLYGON_MODE_FILL);
+    mPolygonModeBack = static_cast<Graphics::PolygonMode>(NVN_POLYGON_MODE_FILL);
     mPolygonOffsetFillEnable = false;
     mDepthClampEnable = false;
-    _70 = 0xFFFFFFFF;
+    mReserved = 0xFFFFFFFF;
 }
 
 __attribute__((always_inline)) void
@@ -59,10 +59,10 @@ GraphicsContext::applyDepthAndStencilTest(DrawContext* drawContext) const
     nvnDepthStencilStateSetDepthFunc(&state, static_cast<NVNdepthFunc>(mDepthFunc));
     nvnDepthStencilStateSetStencilTestEnable(&state, mStencilTestEnable);
     nvnDepthStencilStateSetStencilFunc(&state, NVN_FACE_FRONT_AND_BACK,
-                                       static_cast<NVNstencilFunc>(mStencilFunc));
+                                       static_cast<NVNstencilFunc>(mStencilTestFunc));
     nvnDepthStencilStateSetStencilOp(
-        &state, NVN_FACE_FRONT_AND_BACK, static_cast<NVNstencilOp>(mStencilFailOp),
-        static_cast<NVNstencilOp>(mStencilDepthFailOp), static_cast<NVNstencilOp>(mStencilPassOp));
+        &state, NVN_FACE_FRONT_AND_BACK, static_cast<NVNstencilOp>(mStencilOpFail),
+        static_cast<NVNstencilOp>(mStencilOpZFail), static_cast<NVNstencilOp>(mStencilOpZPass));
 
     nvnCommandBufferBindDepthStencilState(
         drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer, &state);
@@ -71,11 +71,11 @@ GraphicsContext::applyDepthAndStencilTest(DrawContext* drawContext) const
     {
         nvnCommandBufferSetStencilValueMask(
             drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer, NVN_FACE_FRONT_AND_BACK,
-            mStencilValueMask);
+            mStencilTestMask);
         nvnCommandBufferSetStencilMask(drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer,
                                        NVN_FACE_FRONT_AND_BACK, 0xFF);
         nvnCommandBufferSetStencilRef(drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer,
-                                      NVN_FACE_FRONT_AND_BACK, mStencilRef);
+                                      NVN_FACE_FRONT_AND_BACK, mStencilTestRef);
     }
 }
 
@@ -136,7 +136,7 @@ GraphicsContext::applyCullingAndPolygonModeAndPolygonOffset(DrawContext* drawCon
     NVNpolygonState state;
     nvnPolygonStateSetCullFace(&state, static_cast<NVNface>(mCullingMode));
     nvnPolygonStateSetFrontFace(&state, NVN_FRONT_FACE_CCW);
-    nvnPolygonStateSetPolygonMode(&state, static_cast<NVNpolygonMode>(mPolygonMode));
+    nvnPolygonStateSetPolygonMode(&state, static_cast<NVNpolygonMode>(mPolygonModeFront));
     nvnPolygonStateSetPolygonOffsetEnables(&state, (mPolygonOffsetFillEnable & 1) << 2);
 
     nvnCommandBufferBindPolygonState(drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer,
@@ -152,7 +152,7 @@ void GraphicsContext::apply(DrawContext* drawContext) const
 {
     applyBlendAndFastZ(drawContext);
     nvnCommandBufferSetBlendColor(drawContext->getCommandBuffer()->ToData()->pNvnCommandBuffer,
-                                  &mBlendColor.r);
+                                  &mBlendConstantColor.r);
     applyColorMask(drawContext);
     applyDepthAndStencilTest(drawContext);
     applyCullingAndPolygonModeAndPolygonOffset(drawContext);
