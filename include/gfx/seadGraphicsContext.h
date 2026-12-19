@@ -192,8 +192,7 @@ private:
     u8 mPolygonOffsetFillEnable;              // 0x6d
     bool mDepthClampEnable;                   // 0x6e
     u32 mReserved;                            // 0x70
-    [[maybe_unused]] u8 _74[4];               // 0x74
 };
-static_assert(sizeof(GraphicsContext) == 0x78);
+static_assert(sizeof(GraphicsContext) == 0x74);
 
 }  // namespace sead
