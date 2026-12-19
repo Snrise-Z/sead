@@ -23,9 +23,11 @@ public:
         ByIteratingMemBlock = 2,
     };
 
-    // FIXME: incomplete
     enum class FindMode
     {
+        FirstFit = 0,
+        FromFreeList = 1,
+        ByIteratingMemBlock = 2,
     };
 
     static ExpHeap* create(size_t size, const SafeString& name, Heap* parent,
@@ -98,6 +100,8 @@ protected:
     MemBlock* findLastMemBlockIfFree_();
     MemBlock* findFirstMemBlockIfFree_();
 
+    size_t freeBlockAndGetAllocatableSize(void* ptr, s32 alignment);
+
     void pushToUseList_(MemBlock*);
     void pushToFreeList_(MemBlock*);
 
@@ -113,7 +117,8 @@ protected:
 
     SizedEnum<AllocMode, u8> mAllocMode;
     SizedEnum<FindFreeBlockMode, u8> mFindFreeBlockMode;
-    MemBlockList mFreeList;
-    MemBlockList mUseList;
+    MemBlockList mFreeList;  // 0xe0
+    MemBlockList mUseList;   // 0xf8
 };
+static_assert(sizeof(ExpHeap) == 0x110, "sead::ExpHeap size mismatch");
 }  // namespace sead
