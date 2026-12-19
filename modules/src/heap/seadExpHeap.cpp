@@ -3,6 +3,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadPtrUtil.h>
 #include <prim/seadScopedLock.h>
+#include <stream/seadStream.h>
 
 #include <cstring>
 #include <new>
@@ -734,6 +735,96 @@ bool ExpHeap::isResizable() const
 bool ExpHeap::isAdjustable() const
 {
     return true;
+}
+
+void ExpHeap::dumpYAML(WriteStream& stream, int level) const
+{
+    ConditionalScopedLock<CriticalSection> lock(const_cast<CriticalSection*>(&mCS),
+                                                isLockEnabled());
+
+    Heap::dumpYAML(stream, level);
+
+    FixedSafeString<128> string("");
+
+    if (level > 0)
+        string.append(' ', level);
+    string.appendWithFormat("  heap_type: ExpHeap\n");
+    stream.writeDecorationText(string);
+    string.clear();
+
+    if (level > 0)
+        string.append(' ', level);
+    string.appendWithFormat("  alloc_mode: %s\n",
+                            getAllocMode() == AllocMode::FirstFit ? "First Fit" : "Best Fit");
+    stream.writeDecorationText(string);
+    string.clear();
+
+    if (level > 0)
+        string.append(' ', level);
+
+    const char* find_free_block_mode_text;
+    switch (mFindFreeBlockMode)
+    {
+    case FindFreeBlockMode::Auto:
+        find_free_block_mode_text = "Auto";
+        break;
+    case FindFreeBlockMode::FromFreeList:
+        find_free_block_mode_text = "From FreeList";
+        break;
+    case FindFreeBlockMode::ByIteratingMemBlock:
+        find_free_block_mode_text = "By Iterating MemBlock";
+        break;
+    default:
+        find_free_block_mode_text = SafeString::cEmptyString.cstr();
+        break;
+    }
+
+    string.appendWithFormat("  find_free_block_mode: %s\n", find_free_block_mode_text);
+    stream.writeDecorationText(string);
+    string.clear();
+
+    if (level > 0)
+        string.append(' ', level);
+    string.appendWithFormat("  use_list_size: %d\n", mUseList.size());
+    stream.writeDecorationText(string);
+    string.clear();
+
+    if (level > 0)
+        string.append(' ', level);
+    string.appendWithFormat("  free_list_size: %d\n", mFreeList.size());
+    stream.writeDecorationText(string);
+}
+
+void ExpHeap::dump() const
+{
+    ConditionalScopedLock<CriticalSection> lock(const_cast<CriticalSection*>(&mCS),
+                                                isLockEnabled());
+    {
+        ConditionalScopedLock<CriticalSection> use_list_lock(const_cast<CriticalSection*>(&mCS),
+                                                             isLockEnabled());
+        for (MemBlock& block : mUseList)
+        {
+            (void)block;
+        }
+    }
+    {
+        ConditionalScopedLock<CriticalSection> free_list_lock(const_cast<CriticalSection*>(&mCS),
+                                                              isLockEnabled());
+        for (MemBlock& block : mFreeList)
+        {
+            (void)block;
+        }
+    }
+}
+
+void ExpHeap::genInformation_(hostio::Context* context)
+{
+    Heap::genInformation_(context);
+}
+
+void ExpHeap::setFindFreeBlockMode(FindFreeBlockMode mode)
+{
+    mFindFreeBlockMode = mode;
 }
 
 // MemBlockList is sorted by the overlay arena, so make sure the specialization is emitted here as
