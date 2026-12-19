@@ -48,8 +48,14 @@ public:
     Heap mHeaps[5];  // 0x1848
 
 private:
-    void* mModelBuffer;                    // 0x1898
-    u64 _18a0;                             // 0x18a0
+    void* mModelBuffer;  // 0x1898
+
+public:
+    // The emitter set of the particles of the model scene. The particle system only has one when
+    // it has the heaps for the model scene; particle group 0x3f is not calculated without it.
+    void* mModelEmitterSet;  // 0x18a0
+
+private:
     PtclEditorInterface mEditorInterface;  // 0x18a8
 
 public:
@@ -60,7 +66,13 @@ private:
     u64 _2938;  // 0x2938
     u64 _2940;  // 0x2940
     u32 _2948;  // 0x2948
-    u8 _294c[0x2950 - 0x294c];
+
+public:
+    // Whether the particles of the model scene are calculated with a zero scale and the previous
+    // buffer.
+    bool mFreezeModelEmitterSet;  // 0x294c
+
+    // The lock held while emitter sets are created.
     CriticalSection mCriticalSection;  // 0x2950
 };
 }  // namespace ptcl
