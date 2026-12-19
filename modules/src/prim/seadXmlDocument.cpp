@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "Game/seadXmlElement.h"
+#include "codec/seadBase64.h"
 #include "heap/seadHeap.h"
 #include "heap/seadHeapMgr.h"
 #include "stream/seadStream.h"
@@ -358,6 +359,109 @@ void XmlDocument::writeXmlInstanceAsText_(WriteStream* stream, XmlElement* eleme
     }
 
     stream->writeU8('\n');
+}
+
+// Writes the content of an element, either as a CDATA section, as base64-encoded binary data or as
+// plain text with the characters that are special in XML replaced by entity references.
+void XmlDocument::writeXmlContent_(WriteStream* stream, const XmlElement* element,
+                                   XmlElement::ElementType type, u32 version, Heap* heap)
+{
+    if (!element->mContent)
+        return;
+
+    if (type == XmlElement::ElementType::CData)
+    {
+        stream->writeString("<![CDATA[", 9);
+        stream->writeMemBlock(element->mContent, element->mContentSize);
+        stream->writeString("]]>", 3);
+        return;
+    }
+
+    if (type == XmlElement::ElementType::Binary)
+    {
+        const u32 size = element->mContentSize;
+        const u32 encoded_size = (size / 3 + (size % 3 != 0 ? 1 : 0)) * 4;
+        if (encoded_size > version)
+            return;
+
+        char* const buffer = new (heap, -8) char[encoded_size];
+        Base64::encode(buffer, element->mContent, element->mContentSize, false);
+
+        stream->writeString("<![CDATA[<!BASE64[", 18);
+        stream->writeMemBlock(buffer, encoded_size);
+        stream->writeString("]>]]>", 5);
+
+        delete[] buffer;
+        return;
+    }
+
+    const char* const content = element->getContentString().cstr();
+    const s32 length = element->getContentString().calcLength();
+    if (length < 1)
+    {
+        stream->writeMemBlock(element->mContent, element->mContentSize);
+        return;
+    }
+
+    // Count the characters that have to be replaced by an entity reference.
+    s32 replace_num = 0;
+    for (s32 i = 0; i < length; ++i)
+    {
+        for (u32 j = 0; j < static_cast<u32>(sEntityCount); ++j)
+        {
+            if (sEntityValues[j][0] != content[i])
+                continue;
+
+            ++replace_num;
+            break;
+        }
+    }
+
+    if (replace_num == 0)
+    {
+        stream->writeMemBlock(element->mContent, element->mContentSize);
+        return;
+    }
+
+    char* const buffer = new (heap, -8) char[length + replace_num * 5];
+    s32 i = 0;
+    s32 out = 0;
+    do
+    {
+        char c = content[i];
+
+        // A doubled ampersand is written as a single literal ampersand.
+        if (c == '&' && content[i + 1] == '&')
+        {
+            buffer[out++] = '&';
+            ++i;
+            continue;
+        }
+
+        // A character that is found in the entity value table is replaced by the corresponding
+        // entity reference, &name;.
+        bool replaced = false;
+        for (u32 j = 0; j < static_cast<u32>(sEntityCount); ++j)
+        {
+            if (sEntityValues[j][0] != c)
+                continue;
+
+            buffer[out++] = '&';
+            const s32 name_length = SafeString(sEntityNames[j]).calcLength();
+            for (s32 k = 0; k < name_length; ++k)
+                buffer[out++] = sEntityNames[j][k];
+            buffer[out++] = ';';
+            replaced = true;
+            break;
+        }
+
+        if (!replaced)
+            buffer[out++] = c;
+    } while (++i < length);
+
+    buffer[out] = SafeString::cNullChar;
+    stream->writeMemBlock(buffer, out);
+    delete[] buffer;
 }
 
 // NON_MATCHING: codegen only: register allocation, stack-slot assignment and instruction scheduling
