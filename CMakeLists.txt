@@ -170,7 +170,9 @@ add_library(sead OBJECT
   include/gfx/nin/seadDisplayBufferNvn.h
   include/gfx/nin/seadFrameBufferNvn.h
   include/gfx/nin/seadGraphicsNvn.h
+  include/gfx/nvn/seadDebugFontFragmentUniformBlock.h
   include/gfx/nvn/seadDebugFontMgrNvn.h
+  include/gfx/nvn/seadDebugFontVertexUniformBlock.h
   include/gfx/nvn/seadPrimitiveDrawMgrNvn.h
   include/gfx/seadCamera.h
   include/gfx/seadColor.h

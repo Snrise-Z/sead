@@ -1,6 +1,8 @@
 #pragma once
 
 #include "devenv/seadFontMgr.h"
+#include "gfx/nvn/seadDebugFontFragmentUniformBlock.h"
+#include "gfx/nvn/seadDebugFontVertexUniformBlock.h"
 
 namespace sead
 {

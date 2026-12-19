@@ -341,7 +341,7 @@ void DebugFontMgrNvn::print(DrawContext* ctx, const Projection& proj, const Came
 
     u32 bufferOffset = offset % buffer1Size;
     u8* base = static_cast<u8*>(buffer2Map) + bufferOffset;
-    u32* charIndices = reinterpret_cast<u32*>(base + 0x40);
+    DebugFontVertexUniformBlock* vertexBlock = reinterpret_cast<DebugFontVertexUniformBlock*>(base);
 
     s32 count = 0;
     const char16_t* chars = static_cast<const char16_t*>(text);
@@ -350,7 +350,7 @@ void DebugFontMgrNvn::print(DrawContext* ctx, const Projection& proj, const Came
         char16_t c = chars[i];
         if (c < 0x20)
             continue;
-        charIndices[count++] = c > 0x7e ? 0x1f : c - 0x20;
+        vertexBlock->charIndices[count++] = c > 0x7e ? 0x1f : c - 0x20;
     }
 
     if (count == 0)
@@ -360,19 +360,21 @@ void DebugFontMgrNvn::print(DrawContext* ctx, const Projection& proj, const Came
     mtxVP.setMul(proj.getDeviceProjectionMatrix(), cam.getMatrix());
     Matrix44f mtxMVP;
     mtxMVP.setMul(mtxVP, mtx);
-    *reinterpret_cast<Matrix44f*>(base) = mtxMVP;
+    vertexBlock->mtxMVP = mtxMVP;
 
     NVNbufferAddress bufferAddress = nvnBufferGetAddress(&buffer2);
     nvnCommandBufferBindUniformBuffer(commandBuffer, NVN_SHADER_STAGE_VERTEX, 0,
                                       bufferAddress + bufferOffset, size);
 
-    u8* drawParam = base + size;
-    *reinterpret_cast<Color4f*>(drawParam) = color;
-    *reinterpret_cast<NVNtextureHandle*>(drawParam + 0x10) = nvnTextureHandle;
+    DebugFontFragmentUniformBlock* drawParam =
+        reinterpret_cast<DebugFontFragmentUniformBlock*>(base + size);
+    drawParam->color = color;
+    drawParam->textureHandle = nvnTextureHandle;
 
     bufferAddress = nvnBufferGetAddress(&buffer2);
     nvnCommandBufferBindUniformBuffer(commandBuffer, NVN_SHADER_STAGE_FRAGMENT, 0,
-                                      bufferAddress + bufferOffset + size, 0x18);
+                                      bufferAddress + bufferOffset + size,
+                                      sizeof(DebugFontFragmentUniformBlock));
 
     nvnCommandBufferDrawArrays(commandBuffer, NVN_DRAW_PRIMITIVE_QUADS, 0, count * 4);
 }
