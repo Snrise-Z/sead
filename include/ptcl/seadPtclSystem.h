@@ -7,6 +7,7 @@
 #include <nn/vfx/vfx_System.h>
 #include <thread/seadCriticalSection.h>
 
+#include "ptcl/seadPtclConfig.h"
 #include "ptcl/seadPtclEditorInterface.h"
 #include "ptcl/seadPtclHeap.h"
 
@@ -14,7 +15,6 @@ namespace sead
 {
 namespace ptcl
 {
-class Config;
 class EmitterSet;
 
 /// The per-frame emitter and particle statistics are members of the SDK's nn::vfx::System base;
@@ -41,7 +41,7 @@ private:
     u8 _1708[0x17b0 - 0x1708];
 
     u64 mTick;             // 0x17b0
-    u8 mConfigCopy[0x90];  // 0x17b8 (nn::vfx::Config)
+    u8 mConfigCopy[0x90];  // 0x17b8 (sead::ptcl::Config)
 
 public:
     // Heaps for the SDK particle data; mHeaps[2] is cached by xlink2 for its debug output.

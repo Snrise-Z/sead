@@ -316,6 +316,7 @@ add_library(sead OBJECT
 
   include/ptcl/seadEmitterSet.h
   include/ptcl/seadIPtclModelEnumerator.h
+  include/ptcl/seadPtclConfig.h
   include/ptcl/seadPtclEditorInterface.h
   include/ptcl/seadPtclHeap.h
   include/ptcl/seadPtclSystem.h
