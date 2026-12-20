@@ -400,24 +400,6 @@ target_sources(sead PRIVATE
   modules/src/hostio/seadHostIOMgr.cpp
 )
 
-# The game-tree physics constraint wrappers are declared in sead because game tasks report them as
-# library gaps; this header mirrors src/KingSystem/Physics/Constraint.
-target_sources(sead PRIVATE
-  include/KingSystem/Physics/Constraint/physHingeCs.h
-)
-
-# The Priest Boss AI tree variable is declared in sead because game tasks report its entry-actor
-# helpers as library gaps; the header gathers the declarations that are split between
-# src/Game/Actor/actPriestBossMetaAIUnit.h and src/Game/Actor/System/actPriestBossMetaAIUnit.h.
-target_sources(sead PRIVATE
-  include/uking/act/actPriestBossMetaAIUnit.h
-)
-
-# The grass-height actor utility is declared in sead because game tasks report it as a library gap;
-# the header mirrors src/Game/Actor/actActorUtil.h.
-target_sources(sead PRIVATE
-  include/uking/act/actActorUtil.h
-)
 if(SEAD_DEBUG)
   target_sources(sead PRIVATE
     include/hostio/seadHostIOEventListener.h
