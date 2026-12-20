@@ -20,6 +20,7 @@ bool findRegionIndexByText(RegionID* region, const SafeString& name);
 class EnvUtil
 {
 public:
+    static bool getRegionLanguageFromString(RegionLanguageID* region, const SafeString& name);
     static const SafeString& getRomType();
     static RegionLanguageID getRegionLanguage();
     static RegionID getRegion();
