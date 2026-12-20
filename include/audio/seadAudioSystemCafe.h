@@ -44,6 +44,9 @@ public:
     void setHeap(Heap* heap);
     void setCompressor(bool enabled);
 
+    // Whether the SDK sound system is enabled and advanced methods have an effect.
+    bool isEnabled() const { return mEnableNw; }
+
 private:
     // Work memory and parameters of the SDK sound system.  The two pointers are shared with the
     // audio task thread, which is why they are guarded by mLock.

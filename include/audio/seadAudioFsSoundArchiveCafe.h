@@ -21,10 +21,11 @@ public:
                             bool is_file_access_thread_safe, bool load_label_string_data)
         : AudioSoundArchiveBaseCafe(ArchiveType::Fs), mHeap(heap), mHeaderBuffer(nullptr),
           mLabelStringDataBuffer(nullptr), mLoadLabelStringData(load_label_string_data),
-          mContentRootPath("/vol/content"), mIsFileAccessThreadSafe(is_file_access_thread_safe)
+          mContentRootPath("/vol/content"), mIsFileAccessThreadSafe(false)
     {
         if (content_root_path)
             mContentRootPath = content_root_path;
+        mIsFileAccessThreadSafe = is_file_access_thread_safe;
     }
 
     ~AudioFsSoundArchiveCafe() override;

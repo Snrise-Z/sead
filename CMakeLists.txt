@@ -23,6 +23,7 @@ add_library(sead OBJECT
   include/audio/seadAudioResetterCafe.h
   include/audio/seadAudioSettingParameter.h
   include/audio/seadAudioSoundArchiveBaseCafe.h
+  include/audio/seadAudioSoundDataMgrCafe.h
   include/audio/seadAudioSoundHeapCafe.h
   include/audio/seadAudioSubsetBase.h
   include/audio/seadAudioTask.h
@@ -36,6 +37,7 @@ add_library(sead OBJECT
   modules/src/audio/seadAudioResetter.cpp
   modules/src/audio/seadAudioResetterCafe.cpp
   modules/src/audio/seadAudioSettingParameter.cpp
+  modules/src/audio/seadAudioSoundDataMgrCafe.cpp
   modules/src/audio/seadAudioSoundHeapCafe.cpp
   modules/src/audio/seadAudioSystemCafe.cpp
   modules/src/audio/seadAudioTaskThreadCafe.cpp
