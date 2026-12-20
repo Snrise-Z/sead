@@ -453,6 +453,14 @@ public:
         this->copy(string);
     }
 
+    /// Creates a string with a heap-allocated buffer of \a length characters (including the
+    /// terminator), owned by this string.
+    HeapSafeStringBase(Heap* heap, s32 length, s32 alignment = sizeof(void*))
+        : BufferedSafeStringBase<T>(new (heap, alignment) T[length](), length)
+    {
+        this->clear();
+    }
+
     HeapSafeStringBase(const HeapSafeStringBase&) = delete;
     HeapSafeStringBase& operator=(const HeapSafeStringBase&) = delete;
 

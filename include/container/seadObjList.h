@@ -151,6 +151,26 @@ public:
 
     s32 indexOf(const T* obj) const { return ListImpl::indexOf(objToListNode(obj)); }
 
+    /// Replaces the list's elements with at most mMaxNum copies of the elements of \a other.
+    ObjList& copyFrom(const ObjList& other)
+    {
+        if (this == &other)
+            return *this;
+
+        s32 num = mMaxNum < other.mCount ? mMaxNum : other.mCount;
+        clear();
+
+        T* item = other.front();
+        while (num > 0 && item)
+        {
+            emplaceBack(*item);
+            item = other.next(item);
+            --num;
+        }
+
+        return *this;
+    }
+
     bool isNodeLinked(const T* obj) const { return objToListNode(obj)->isLinked(); }
 
     class iterator
