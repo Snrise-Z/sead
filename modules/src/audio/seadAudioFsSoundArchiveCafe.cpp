@@ -4,24 +4,6 @@
 
 namespace sead
 {
-AudioFsSoundArchiveCafe::~AudioFsSoundArchiveCafe()
-{
-    if (IsAvailable())
-        Close();
-
-    if (mHeaderBuffer)
-    {
-        delete[] mHeaderBuffer;
-        mHeaderBuffer = nullptr;
-    }
-
-    if (mLabelStringDataBuffer)
-    {
-        delete[] mLabelStringDataBuffer;
-        mLabelStringDataBuffer = nullptr;
-    }
-}
-
 bool AudioFsSoundArchiveCafe::open(const void* data)
 {
     if (mIsFileAccessThreadSafe)

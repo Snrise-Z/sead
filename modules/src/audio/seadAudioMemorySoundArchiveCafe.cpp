@@ -2,12 +2,6 @@
 
 namespace sead
 {
-AudioMemorySoundArchiveCafe::~AudioMemorySoundArchiveCafe()
-{
-    if (IsAvailable())
-        Finalize();
-}
-
 bool AudioMemorySoundArchiveCafe::open(const void* data)
 {
     Initialize(data);
