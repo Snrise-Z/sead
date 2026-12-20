@@ -173,6 +173,43 @@ public:
 
     bool isNodeLinked(const T* obj) const { return objToListNode(obj)->isLinked(); }
 
+    using CompareCallback = int (*)(const T*, const T*);
+
+    /// Sorts the list in place with an insertion sort. The predicate reports whether the element
+    /// that precedes the one being placed belongs after it.
+    void sort(CompareCallback cmp)
+    {
+        if (size() < 2)
+            return;
+
+        ListNode* node = ListImpl::nth(1);
+        while (node != &mStartEnd)
+        {
+            ListNode* next_node = node->next();
+            T* obj = listNodeToObj(node);
+            ListNode* prev_node = node->prev();
+            T* prev_obj = listNodeToObj(prev_node);
+            if (obj != nullptr && prev_obj != nullptr && cmp(prev_obj, obj) > 0)
+            {
+                // Walk back over every element the one being placed has to precede.
+                for (;;)
+                {
+                    prev_node = prev_node->prev();
+                    if (prev_node == &mStartEnd)
+                        break;
+                    prev_obj = listNodeToObj(prev_node);
+                    if (prev_obj == nullptr || cmp(prev_obj, obj) <= 0)
+                        break;
+                }
+
+                node->erase_();
+                prev_node->insertBack_(node);
+            }
+
+            node = next_node;
+        }
+    }
+
     class iterator
     {
     public:

@@ -8,6 +8,9 @@ namespace sead
 {
 class Random;
 
+template <typename T>
+class ObjList;
+
 class ListNode
 {
 public:
@@ -24,6 +27,8 @@ public:
 
 private:
     friend class ListImpl;
+    template <typename T>
+    friend class ObjList;
 
     void insertBack_(ListNode* node);
     void insertFront_(ListNode* node);
